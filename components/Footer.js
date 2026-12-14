@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { telLink, tr, waLink } from '../lib/util';
-import { Crown, Icon } from './Icons';
+import { Icon } from './Icons';
 
 export default function Footer({ s, t, lang }) {
   const c = s?.contact || {};
@@ -12,13 +12,9 @@ export default function Footer({ s, t, lang }) {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div className="logo" style={{ color: '#fff', marginBottom: 18 }}>
-              <Crown />
-              <span>
-                <span className="t1">{t.common.club}</span>
-                <span className="t2" style={{ display: 'block' }}>{s?.club?.name || 'Le Diadème'}</span>
-              </span>
-            </div>
+            <Link href="/" className="footer-logo" aria-label={s?.club?.name || 'Le Diadème'}>
+              <img src="/logo-diademe.png" alt={`${s?.club?.name || 'Le Diadème'} — ${t.common.club}`} width="220" height="228" loading="lazy" />
+            </Link>
             <p style={{ maxWidth: 340 }}>{tr(s?.club?.tagline, lang) && tr(s?.club?.tagline, lang) !== t.common.club ? tr(s.club.tagline, lang) : t.footer.tagline}</p>
             {socials.length ? (
               <div className="socials">

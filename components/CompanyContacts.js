@@ -8,7 +8,7 @@ import { telLink, waLink } from '../lib/util';
 import { Icon } from './Icons';
 
 /** Coordonnées d'une entreprise : visibles pour les membres connectés, sinon invitation à rejoindre le club. */
-export default function CompanyContacts({slug, initial, lang}) {
+export default function CompanyContacts({ slug, initial, lang}) {
   const t = dict(lang);
   const [c, setC] = useState(initial);
   const [viewer, setViewer] = useState(null);

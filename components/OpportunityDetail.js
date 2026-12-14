@@ -9,7 +9,7 @@ import { RequestModal } from './CompanyContacts';
 import { Icon } from './Icons';
 import PageHero from './PageHero';
 
-export default function OpportunityDetail({id, lang}) {
+export default function OpportunityDetail({ id, lang}) {
   const t = dict(lang);
   const [d, setD] = useState(null);
   const [ask, setAsk] = useState(false);

@@ -425,3 +425,33 @@ svg { max-width: 100%; }
   .logo .t2 { font-size: 19px; }
   .logo svg { width: 32px; height: 32px; }
 }
+
+/* ───── Logo officiel ───── */
+.logo-tile { width: 50px; height: 50px; border-radius: 14px; background: #faf7f0; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 1px rgba(198, 160, 82, .55), 0 6px 18px rgba(0, 0, 0, .25); transition: transform .3s; }
+.logo-tile img { width: 34px; height: auto; }
+.logo:hover .logo-tile { transform: translateY(-2px); }
+.logo .t2 { display: block; }
+.logo .t1 { margin-top: 3px; }
+.logo-tile.big { width: 96px; height: 96px; border-radius: 24px; }
+.logo-tile.big img { width: 64px; }
+.footer-logo { display: inline-block; background: #f7f3ea; border-radius: 18px; padding: 18px 22px; margin-bottom: 22px; box-shadow: inset 0 0 0 1px rgba(198, 160, 82, .5); }
+.footer-logo img { width: 200px; height: auto; }
+.emblem .crown-logo { position: absolute; inset: 25%; width: 50%; height: 50%; object-fit: contain; border-radius: 50%; background: radial-gradient(circle, #fffdf8 0%, #f3ecdd 100%); padding: 9%; box-shadow: 0 0 0 1px rgba(198, 160, 82, .7), 0 0 60px rgba(198, 160, 82, .35), 0 25px 60px rgba(0, 0, 0, .45); }
+
+/* ───── Vidéos d'arrière-plan de l'accueil ───── */
+.hero-videos { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--ink); }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.hero-video.on { opacity: 1; }
+.hero-shade { position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(11, 12, 15, .93) 0%, rgba(11, 12, 15, .72) 45%, rgba(11, 12, 15, .38) 100%),
+  linear-gradient(0deg, rgba(11, 12, 15, .95) 0%, rgba(11, 12, 15, 0) 42%),
+  linear-gradient(180deg, rgba(11, 12, 15, .7) 0%, rgba(11, 12, 15, 0) 24%); }
+.hero .hero-bg { z-index: 0; }
+.hero .hero-bg .glow1 { opacity: .55; }
+.hero-grid, .stats-bar { z-index: 1; }
+@media (max-width: 720px) {
+  .hero-shade { background: linear-gradient(180deg, rgba(11, 12, 15, .82) 0%, rgba(11, 12, 15, .7) 50%, rgba(11, 12, 15, .95) 100%); }
+  .logo-tile { width: 42px; height: 42px; border-radius: 12px; }
+  .logo-tile img { width: 28px; }
+  .footer-logo img { width: 170px; }
+}

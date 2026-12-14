@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react';
 import { api, errorText } from '../lib/client';
 import { Turnstile } from './Widgets';
 
-export default function LoginForm({lang, siteKey}) {
+export default function LoginForm({ lang, siteKey}) {
   const t = dict(lang);
   const router = useRouter();
   const sp = useSearchParams();

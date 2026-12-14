@@ -8,7 +8,7 @@ import { api, errorText } from '../lib/client';
 import { Turnstile } from './Widgets';
 
 /** Inscription en trois étapes : le responsable, l'entreprise, la confirmation par code. */
-export default function RegisterForm({lang, siteKey, sectors}) {
+export default function RegisterForm({ lang, siteKey, sectors}) {
   const t = dict(lang);
   const router = useRouter();
   const [step, setStep] = useState(1);

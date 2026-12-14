@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api, setLangCookie } from '../lib/client';
-import { Crown, Icon } from './Icons';
+import { Icon } from './Icons';
 
-export default function Header({lang, clubName, logo}) {
+export default function Header({ lang, clubName }) {
   const t = dict(lang);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -39,14 +39,12 @@ export default function Header({lang, clubName, logo}) {
     router.refresh();
   };
   const brand = (
-    <Link href="/" className="logo" aria-label={clubName}>
-      {logo ? <img src={logo} alt={clubName} /> : <Crown />}
-      {!logo ? (
-        <span>
-          <span className="t1">{t.common.club}</span>
-          <span className="t2" style={{ display: 'block' }}>{clubName}</span>
-        </span>
-      ) : null}
+    <Link href="/" className="logo" aria-label={`${clubName} — ${t.common.club}`}>
+      <span className="logo-tile"><img src="/logo-embleme.png" alt="" width="40" height="52" /></span>
+      <span>
+        <span className="t2">{clubName}</span>
+        <span className="t1">{t.common.club}</span>
+      </span>
     </Link>
   );
 

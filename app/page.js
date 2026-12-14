@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import CompanyCard from '../components/CompanyCard';
-import { Crown, Icon } from '../components/Icons';
+import { Icon } from '../components/Icons';
 import JsonLd from '../components/JsonLd';
 import { Counter, Emblem, Reveal } from '../components/Motion';
 import { Banners } from '../components/Widgets';
+import HeroVideos from '../components/HeroVideos';
 import { dict } from '../lib/i18n';
 import { apiGet, getLang } from '../lib/server';
 import { cld, fmtDate, initials, tr } from '../lib/util';
@@ -29,12 +30,8 @@ export default async function Home({ searchParams }) {
       <JsonLd data={d.seo?.jsonLd} />
       {/* ───── Héros ───── */}
       <section className="hero">
-        <div className="hero-bg">
-          {h.heroImage?.url ? <div className="photo" style={{ backgroundImage: `url(${cld(h.heroImage.url, 2000)})` }} /> : null}
-          <div className="glow1" />
-          <div className="glow2" />
-          <div className="lattice" />
-        </div>
+        <HeroVideos />
+        <div className="hero-bg"><div className="glow1" /></div>
         <div className="container hero-grid">
           <div>
             <Reveal><span className="eyebrow light">{tr(s.club?.tagline, lang) || t.home.eyebrow}{s.contact?.city ? ` · ${s.contact.city}` : ''}</span></Reveal>
@@ -54,7 +51,7 @@ export default async function Home({ searchParams }) {
           {h.heroImages?.[0]?.url ? (
             <Reveal delay={0.25}><div className="emblem-photo"><img src={cld(h.heroImages[0].url, 900)} alt="" /></div></Reveal>
           ) : (
-            <Emblem><Crown className="crown" /></Emblem>
+            <Emblem><img src="/logo-embleme.png" alt={s.club?.name || 'Le Diadème'} className="crown-logo" /></Emblem>
           )}
         </div>
         {h.showStats !== false ? (

@@ -10,7 +10,7 @@ import Filters from './Filters';
 import { Icon } from './Icons';
 
 /** Opportunités : chargées depuis le navigateur pour tenir compte de la connexion du membre. */
-export default function OpportunityList({lang}) {
+export default function OpportunityList({ lang}) {
   const t = dict(lang);
   const sp = useSearchParams();
   const [d, setD] = useState(null);

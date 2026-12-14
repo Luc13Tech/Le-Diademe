@@ -71,7 +71,7 @@ const pickFile = (accept) =>
     i.click();
   });
 
-export default function MemberArea({lang}) {
+export default function MemberArea({ lang}) {
   const t = dict(lang);
   const m = L[lang === 'en' ? 'en' : 'fr'];
   const router = useRouter();

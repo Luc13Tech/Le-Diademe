@@ -1,6 +1,6 @@
 import Footer from '../components/Footer';
 import Header from '../components/Header';
-import { Crown, Icon } from '../components/Icons';
+import { Icon } from '../components/Icons';
 import JsonLd from '../components/JsonLd';
 import { Tracker } from '../components/Widgets';
 import { dict } from '../lib/i18n';
@@ -23,7 +23,6 @@ export async function generateMetadata() {
     applicationName: name,
     openGraph: { type: 'website', siteName: name, title, description, locale: lang === 'en' ? 'en_GB' : 'fr_FR', ...(image ? { images: [{ url: cld(image, 1200, 'c_fill,h_630') }] } : {}) },
     twitter: { card: 'summary_large_image', title, description },
-    icons: s?.club?.favicon?.url ? { icon: cld(s.club.favicon.url, 192) } : { icon: '/icon.svg' },
     robots: { index: true, follow: true },
     alternates: base ? { languages: { fr: `${base}/`, en: `${base}/?lang=en` } } : undefined,
   };
@@ -42,8 +41,7 @@ export default async function RootLayout({ children }) {
           <main className="hero" style={{ minHeight: '100vh', padding: 30 }}>
             <div className="hero-bg"><div className="glow1" /><div className="lattice" /></div>
             <div className="container center" style={{ position: 'relative' }}>
-              <Crown className="" />
-              <h1 style={{ fontSize: 46 }}>{clubName}</h1>
+              <img src="/logo-diademe.png" alt={clubName} style={{ width: 260, margin: '0 auto 10px', background: '#f7f3ea', borderRadius: 18, padding: 18 }} />
               <p className="lead" style={{ margin: '20px auto' }}>{tr(s.maintenance.message, lang) || t.maintenance}</p>
             </div>
           </main>
@@ -54,14 +52,14 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={lang}>
       <body>
-        <Header lang={lang} clubName={clubName} logo={s?.club?.logoLight?.url ? cld(s.club.logoLight.url, 320) : ''} />
+        <Header lang={lang} clubName={clubName} />
         {children}
         <Footer s={s} t={t} lang={lang} />
         {s?.contact?.whatsapp ? (
           <a className="wa-float" href={waLink(s.contact.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
         ) : null}
         <Tracker lang={lang} />
-        {s ? <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Organization', name: clubName, url: siteUrl() || undefined, ...(s.club?.logo?.url ? { logo: s.club.logo.url } : {}) }} /> : null}
+        {s ? <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Organization', name: clubName, url: siteUrl() || undefined, logo: s.club?.logo?.url || (siteUrl() ? `${siteUrl()}/logo-diademe.png` : undefined) }} /> : null}
       </body>
     </html>
   );

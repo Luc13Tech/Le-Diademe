@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { api, errorText } from '../lib/client';
 import { Turnstile } from './Widgets';
 
-export default function ContactForm({lang, siteKey}) {
+export default function ContactForm({ lang, siteKey}) {
   const t = dict(lang);
   const [f, setF] = useState({ name: '', email: '', phone: '', company: '', subject: '', message: '', website: '' });
   const [token, setToken] = useState('');
