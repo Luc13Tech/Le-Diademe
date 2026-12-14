@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { telLink, tr, waLink } from '../lib/util';
+import FooterVideo from './FooterVideo';
 import { Icon } from './Icons';
 
 export default function Footer({ s, t, lang }) {
@@ -9,6 +10,7 @@ export default function Footer({ s, t, lang }) {
   const socials = ['facebook', 'linkedin', 'instagram', 'youtube', 'tiktok', 'x'].filter((k) => so[k]);
   return (
     <footer className="footer">
+      <FooterVideo />
       <div className="container">
         <div className="footer-grid">
           <div>
