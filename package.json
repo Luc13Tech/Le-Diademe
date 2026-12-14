@@ -1,0 +1,21 @@
+{
+  "name": "le-diademe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site public du club d'affaires Le Diadème — annuaire et inscription des entreprises membres",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "dependencies": {
+    "motion": "^12.43.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  }
+}

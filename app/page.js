@@ -1,0 +1,304 @@
+import Link from 'next/link';
+import CompanyCard from '../components/CompanyCard';
+import { Crown, Icon } from '../components/Icons';
+import JsonLd from '../components/JsonLd';
+import { Counter, Emblem, Reveal } from '../components/Motion';
+import { Banners } from '../components/Widgets';
+import { dict } from '../lib/i18n';
+import { apiGet, getLang } from '../lib/server';
+import { cld, fmtDate, initials, tr } from '../lib/util';
+
+export default async function Home({ searchParams }) {
+  const lang = await getLang(searchParams);
+  const t = dict(lang);
+  const d = await apiGet(`/public/home?lang=${lang}`);
+  if (!d) return <Unavailable t={t} />;
+  const s = d.settings;
+  const h = s.home || {};
+  const locale = lang === 'en' ? 'en-GB' : 'fr-FR';
+  const title = tr(h.heroTitle, lang) || s.club?.name;
+  const words = title.split(' ');
+  const values = d.values.length
+    ? d.values.map((v) => ({ icon: v.icon || 'star', title: tr(v.title, lang), text: tr(v.text, lang) }))
+    : t.home.defaultValues.map(([a, b], i) => ({ icon: ['globe', 'handshake', 'briefcase', 'shield'][i], title: a, text: b }));
+  const sectors = d.sectors.filter((x) => x.companies > 0).length >= 4 ? d.sectors.filter((x) => x.companies > 0) : d.sectors;
+  const showcase = d.featured.length ? d.featured : d.latest;
+
+  return (
+    <main>
+      <JsonLd data={d.seo?.jsonLd} />
+      {/* ───── Héros ───── */}
+      <section className="hero">
+        <div className="hero-bg">
+          {h.heroImage?.url ? <div className="photo" style={{ backgroundImage: `url(${cld(h.heroImage.url, 2000)})` }} /> : null}
+          <div className="glow1" />
+          <div className="glow2" />
+          <div className="lattice" />
+        </div>
+        <div className="container hero-grid">
+          <div>
+            <Reveal><span className="eyebrow light">{tr(s.club?.tagline, lang) || t.home.eyebrow}{s.contact?.city ? ` · ${s.contact.city}` : ''}</span></Reveal>
+            <Reveal delay={0.1}>
+              <h1>
+                {words.slice(0, -2).join(' ')} <em>{words.slice(-2).join(' ')}</em>
+              </h1>
+            </Reveal>
+            <Reveal delay={0.2}><p className="lead">{tr(h.heroSubtitle, lang)}</p></Reveal>
+            <Reveal delay={0.3}>
+              <div className="hero-cta">
+                {s.membership?.registrationOpen !== false ? <Link href="/adhesion" className="btn btn-gold">{tr(h.ctaJoin, lang) || t.nav.join}<Icon name="arrow" /></Link> : null}
+                <Link href="/membres" className="btn btn-line" style={{ color: '#fff' }}>{tr(h.ctaDirectory, lang) || t.nav.members}</Link>
+              </div>
+            </Reveal>
+          </div>
+          {h.heroImages?.[0]?.url ? (
+            <Reveal delay={0.25}><div className="emblem-photo"><img src={cld(h.heroImages[0].url, 900)} alt="" /></div></Reveal>
+          ) : (
+            <Emblem><Crown className="crown" /></Emblem>
+          )}
+        </div>
+        {h.showStats !== false ? (
+          <div className="stats-bar">
+            <div className="container">
+              {[['companies', d.stats.companies], ['countries', d.stats.countries], ['sectors', d.stats.sectors], ['opportunities', d.stats.opportunities]].map(([k, v]) => (
+                <div className="stat" key={k}>
+                  <div className="n"><Counter value={v} locale={locale} /></div>
+                  <div className="l">{t.home.stats[k]}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      {/* ───── Annonces ───── */}
+      {d.banners.length ? (
+        <section className="section tight" style={{ paddingBottom: 0 }}>
+          <div className="container"><Reveal><Banners items={d.banners} lang={lang} /></Reveal></div>
+        </section>
+      ) : null}
+
+      {/* ───── Le club ───── */}
+      {tr(s.club?.intro, lang) || tr(s.founder?.message, lang) ? (
+        <section className="section">
+          <div className="container about-grid">
+            <Reveal>
+              <span className="eyebrow">{t.home.aboutEyebrow}</span>
+              <h2 style={{ fontSize: 'clamp(34px, 4.4vw, 54px)', margin: '16px 0 26px' }}>{t.home.aboutTitle}</h2>
+              {tr(s.club?.intro, lang) ? <p className="big" style={{ whiteSpace: 'pre-line' }}>{tr(s.club.intro, lang)}</p> : null}
+              <Link href="/pages/a-propos" className="link-arrow">{t.common.discover}</Link>
+            </Reveal>
+            {tr(s.founder?.message, lang) ? (
+              <Reveal delay={0.15}>
+                <figure className="founder" style={{ margin: 0 }}>
+                  <span className="eyebrow" style={{ marginBottom: 18 }}>{t.home.founderEyebrow}</span>
+                  <blockquote>{tr(s.founder.message, lang)}</blockquote>
+                  <figcaption className="who">
+                    {s.founder.photo?.url ? <img src={cld(s.founder.photo.url, 200)} alt={s.founder.name} /> : <span className="ph">{initials(s.founder.name)}</span>}
+                    <span>
+                      <span className="n" style={{ display: 'block' }}>{s.founder.name}</span>
+                      <span className="t">{tr(s.founder.title, lang)}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Consortium ───── */}
+      {h.showConsortium !== false && d.consortium.length ? (
+        <section className="section dark consortium">
+          <div className="container">
+            <div className="section-head">
+              <Reveal>
+                <span className="eyebrow">{t.home.consortiumEyebrow} {s.consortium?.name}</span>
+                <h2>{t.home.consortiumTitle}</h2>
+              </Reveal>
+              {tr(s.consortium?.description, lang) ? <Reveal delay={0.1}><p>{tr(s.consortium.description, lang)}</p></Reveal> : null}
+            </div>
+          </div>
+          <div className="marquee-mask">
+            <div className="marquee">
+              {[...d.consortium, ...d.consortium].map((c, i) => (
+                <Link key={`${c.id}-${i}`} href={`/membres/${c.slug}`} className="c-logo" aria-hidden={i >= d.consortium.length ? 'true' : undefined} tabIndex={i >= d.consortium.length ? -1 : undefined}>
+                  {c.logo ? <img src={cld(c.logo, 300)} alt={`Logo ${c.name}`} loading="lazy" /> : <span className="ini">{initials(c.name)}</span>}
+                  <span className="nm">{c.name}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Valeurs ───── */}
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <Reveal><span className="eyebrow">{t.home.valuesEyebrow}</span><h2>{t.home.valuesTitle}</h2></Reveal>
+          </div>
+          <Reveal>
+            <div className="values">
+              {values.map((v, i) => (
+                <div className="value" key={i}>
+                  <div className="ic"><Icon name={v.icon} /></div>
+                  <span className="num">0{i + 1}</span>
+                  <h3>{v.title}</h3>
+                  <p>{v.text}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ───── Entreprises ───── */}
+      {h.showFeatured !== false && showcase.length ? (
+        <section className="section" style={{ background: 'var(--ivory-2)' }}>
+          <div className="container">
+            <div className="section-head">
+              <Reveal><span className="eyebrow">{t.home.featuredEyebrow}</span><h2>{d.featured.length ? t.home.featuredTitle : t.home.latestTitle}</h2></Reveal>
+              <Reveal delay={0.1}><Link href="/membres" className="link-arrow">{t.common.seeAll}</Link></Reveal>
+            </div>
+            <div className="cards">
+              {showcase.slice(0, 8).map((c, i) => <Reveal key={c.id} delay={(i % 4) * 0.08}><CompanyCard c={c} lang={lang} t={t} /></Reveal>)}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Secteurs ───── */}
+      {sectors.length ? (
+        <section className="section">
+          <div className="container">
+            <div className="section-head">
+              <Reveal><span className="eyebrow">{t.home.sectorsEyebrow}</span><h2>{t.home.sectorsTitle}</h2></Reveal>
+            </div>
+            <div className="sectors">
+              {sectors.map((x, i) => (
+                <Reveal key={x.id} delay={(i % 3) * 0.06}>
+                  <Link href={`/membres?sector=${x.id}`} className="sector">
+                    <span className="ic"><Icon name={x.icon} /></span>
+                    <span>
+                      <span className="nm" style={{ display: 'block' }}>{tr(x.name, lang)}</span>
+                      <span className="ct">{t.home.companiesCount(x.companies)}</span>
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Opportunités ───── */}
+      {h.showOpportunities !== false && d.opportunities.length ? (
+        <section className="section dark">
+          <div className="container">
+            <div className="section-head">
+              <Reveal><span className="eyebrow">{t.home.oppEyebrow}</span><h2>{t.home.oppTitle}</h2></Reveal>
+              <Reveal delay={0.1}><Link href="/opportunites" className="link-arrow">{t.common.seeAll}</Link></Reveal>
+            </div>
+            <div className="opps">
+              {d.opportunities.slice(0, 6).map((o, i) => (
+                <Reveal key={o.id} delay={(i % 3) * 0.08}>
+                  <Link href={`/opportunites/${o.id}`} className="opp">
+                    <span className="type">{o.typeLabel}</span>
+                    <h3>{lang === 'en' && o.translations?.en?.title ? o.translations.en.title : o.title}</h3>
+                    {o.summary ? <p className="muted" style={{ margin: 0 }}>{lang === 'en' && o.translations?.en?.summary ? o.translations.en.summary : o.summary}</p> : null}
+                    <span className="by">
+                      {o.company?.logo ? <img src={cld(o.company.logo, 80)} alt="" /> : <span className="ini">{initials(o.company?.name)}</span>}
+                      {o.company?.name}
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+            {!d.viewer?.fullAccess ? <div className="lock-note"><Icon name="lock" />{t.home.oppLocked}</div> : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Actualités et événements ───── */}
+      {(h.showNews !== false && d.news.length) || (h.showEvents !== false && d.events.length) ? (
+        <section className="section">
+          <div className="container">
+            <div className="section-head">
+              <Reveal><span className="eyebrow">{t.home.newsEyebrow}</span><h2>{t.home.newsTitle}</h2></Reveal>
+              <Reveal delay={0.1}><Link href="/actualites" className="link-arrow">{t.common.seeAll}</Link></Reveal>
+            </div>
+            {h.showNews !== false && d.news.length ? (
+              <div className="news" style={{ marginBottom: 40 }}>
+                {d.news.map((n, i) => (
+                  <Reveal key={n.id} delay={i * 0.08}>
+                    <Link href={`/actualites/${n.slug}`} className="news-card">
+                      <div className="im">{n.cover ? <img src={cld(n.cover, 800)} alt="" loading="lazy" /> : null}</div>
+                      <span className="dt">{fmtDate(n.publishedAt, lang)}</span>
+                      <h3>{tr(n.title, lang)}</h3>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            ) : null}
+            {h.showEvents !== false && d.events.length ? (
+              <div>
+                {d.events.map((e) => (
+                  <Reveal key={e.id}>
+                    <Link href="/evenements" className="event">
+                      <div className="d"><div className="dd">{new Date(e.startsAt).getDate()}</div><div className="mm">{fmtDate(e.startsAt, lang, { month: 'short', year: 'numeric' })}</div></div>
+                      <div>
+                        <h3>{tr(e.title, lang)}</h3>
+                        <div className="muted small sans">{[fmtDate(e.startsAt, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' }), e.place].filter(Boolean).join(' · ')}</div>
+                        {e.membersOnly ? <span className="badge" style={{ marginTop: 8 }}>{t.common.membersOnly}</span> : null}
+                      </div>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Rejoindre le club ───── */}
+      {s.membership?.registrationOpen !== false ? (
+        <section className="section" style={{ paddingTop: 20 }}>
+          <div className="container">
+            <Reveal>
+              <div className="join">
+                <div className="glow" />
+                <div className="join-grid">
+                  <div>
+                    <span className="eyebrow">{s.membership?.free !== false ? t.home.joinEyebrow : t.nav.join}</span>
+                    <h2>{tr(h.joinTitle, lang) || t.home.joinTitle}</h2>
+                    <p>{tr(h.joinText, lang) || t.home.joinText}</p>
+                    <div className="hero-cta" style={{ marginTop: 30 }}>
+                      <Link href="/adhesion" className="btn btn-gold">{tr(h.ctaJoin, lang) || t.nav.join}<Icon name="arrow" /></Link>
+                    </div>
+                  </div>
+                  <div className="steps">
+                    {t.home.steps.map(([a, b], i) => (
+                      <div className="step" key={a}>
+                        <span className="k">{i + 1}</span>
+                        <div><h4>{a}</h4><p>{b}</p></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      ) : null}
+    </main>
+  );
+}
+
+function Unavailable({ t }) {
+  return (
+    <main className="page-hero" style={{ minHeight: '70vh' }}>
+      <div className="container"><h1>Le Diadème</h1><p>{t.common.unavailable}</p></div>
+    </main>
+  );
+}
