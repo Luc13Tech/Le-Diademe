@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero';
 import { dict } from '../../lib/i18n';
 import { apiGet, getLang } from '../../lib/server';
 import { cld, fmtDate, tr } from '../../lib/util';
+import { heroImage } from '../../lib/heroes';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -13,7 +14,7 @@ export async function generateMetadata({ searchParams }) {
 export default async function Events({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
-  const [up, past] = await Promise.all([apiGet('/public/events'), apiGet('/public/events?past=1')]);
+  const [up, past, s] = await Promise.all([apiGet('/public/events'), apiGet('/public/events?past=1'), apiGet('/public/settings')]);
   const list = (items) =>
     items.map((e) => (
       <Reveal key={e.id}>
@@ -33,7 +34,7 @@ export default async function Events({ searchParams }) {
   return (
     <main>
       <JsonLd data={(up || []).map((e) => ({ '@context': 'https://schema.org', '@type': 'Event', name: tr(e.title, 'fr'), startDate: e.startsAt, ...(e.endsAt ? { endDate: e.endsAt } : {}), ...(e.place ? { location: { '@type': 'Place', name: e.place, address: e.place } } : {}) }))} />
-      <PageHero eyebrow={t.news.eyebrow} title={t.news.eventsTitle} />
+      <PageHero eyebrow={t.news.eyebrow} title={t.news.eventsTitle} image={heroImage('evenements', s)} />
       <div className="container section tight" style={{ maxWidth: 940 }}>
         <h2 style={{ fontSize: 34, marginBottom: 10 }}>{t.news.upcoming}</h2>
         {up?.length ? list(up) : <p className="muted">{up === undefined ? t.common.unavailable : t.news.noEvents}</p>}

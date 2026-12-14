@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero';
 import { dict } from '../../lib/i18n';
 import { apiGet, getLang } from '../../lib/server';
 import { telLink, tr, waLink } from '../../lib/util';
+import { heroImage } from '../../lib/heroes';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -17,7 +18,7 @@ export default async function Contact({ searchParams }) {
   const c = s?.contact || {};
   return (
     <main>
-      <PageHero eyebrow={t.contact.eyebrow} title={t.contact.title} text={t.contact.intro} />
+      <PageHero eyebrow={t.contact.eyebrow} title={t.contact.title} text={t.contact.intro} image={heroImage('contact', s)} />
       <div className="container join-layout">
         <ContactForm lang={lang} siteKey={s?.turnstileSiteKey || ''} />
         <aside className="panel">

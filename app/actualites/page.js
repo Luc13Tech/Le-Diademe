@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero';
 import { dict } from '../../lib/i18n';
 import { apiGet, getLang } from '../../lib/server';
 import { cld, fmtDate, tr } from '../../lib/util';
+import { heroImage } from '../../lib/heroes';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -15,10 +16,10 @@ export default async function NewsList({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
   const page = Math.max(1, Number.parseInt(sp.page, 10) || 1);
-  const r = await apiGet(`/public/news?page=${page}`);
+  const [r, s] = await Promise.all([apiGet(`/public/news?page=${page}`), apiGet('/public/settings')]);
   return (
     <main>
-      <PageHero eyebrow={t.news.eyebrow} title={t.news.title} />
+      <PageHero eyebrow={t.news.eyebrow} title={t.news.title} image={heroImage('actualites', s)} />
       <div className="container section tight">
         {r?.items?.length ? (
           <div className="news">

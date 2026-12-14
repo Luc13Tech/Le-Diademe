@@ -7,6 +7,7 @@ import PageHero from '../../components/PageHero';
 import { dict } from '../../lib/i18n';
 import { apiGet, getLang } from '../../lib/server';
 import { tr } from '../../lib/util';
+import { heroImage } from '../../lib/heroes';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -19,7 +20,7 @@ export default async function Directory({ searchParams }) {
   const t = dict(lang);
   const q = new URLSearchParams();
   for (const k of ['q', 'sector', 'country', 'consortium', 'sort', 'page']) if (typeof sp[k] === 'string' && sp[k]) q.set(k, sp[k]);
-  const [r, sectors] = await Promise.all([apiGet(`/public/companies?${q}`, { revalidate: 30 }), apiGet('/public/sectors')]);
+  const [r, sectors, s] = await Promise.all([apiGet(`/public/companies?${q}`, { revalidate: 30 }), apiGet('/public/sectors'), apiGet('/public/settings')]);
   const page = r?.page || 1;
   const link = (p) => {
     const n = new URLSearchParams(q);
@@ -28,7 +29,7 @@ export default async function Directory({ searchParams }) {
   };
   return (
     <main>
-      <PageHero eyebrow={t.dir.eyebrow} title={t.dir.title} text={t.dir.intro} />
+      <PageHero eyebrow={t.dir.eyebrow} title={t.dir.title} text={t.dir.intro} image={heroImage('membres', s)} />
       <div className="container" style={{ paddingBottom: 100 }}>
         <Suspense>
           <Filters

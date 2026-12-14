@@ -6,6 +6,7 @@ import JsonLd from '../../../components/JsonLd';
 import { Reveal } from '../../../components/Motion';
 import { Gallery } from '../../../components/Widgets';
 import { dict } from '../../../lib/i18n';
+import { heroImage } from '../../../lib/heroes';
 import { apiGet, getLang } from '../../../lib/server';
 import { cld, fmtDate, initials, tr } from '../../../lib/util';
 
@@ -29,7 +30,7 @@ export default async function CompanyPage({ params, searchParams }) {
   const { slug } = await params;
   const lang = await getLang(searchParams);
   const t = dict(lang);
-  const d = await load(slug, lang);
+  const [d, s] = await Promise.all([load(slug, lang), apiGet('/public/settings')]);
   if (d === null || (d && !d.company)) notFound();
   if (!d) return <main className="page-hero"><div className="container"><p>{t.common.unavailable}</p></div></main>;
   const c = d.company;
@@ -45,7 +46,7 @@ export default async function CompanyPage({ params, searchParams }) {
     <main>
       <JsonLd data={d.seo?.jsonLd} />
       <section className="co-hero">
-        <div className="co-cover">{c.cover ? <img src={cld(c.cover, 2000)} alt="" /> : <div className="lattice" />}</div>
+        <div className="co-cover"><img src={c.cover ? cld(c.cover, 2000) : heroImage('entreprise', s)} alt="" /></div>
         <div className="container">
           <div className="co-id">
             <div className="lg">{c.logo ? <img src={cld(c.logo, 400)} alt={`Logo ${c.name}`} /> : <span className="ini">{initials(c.name)}</span>}</div>

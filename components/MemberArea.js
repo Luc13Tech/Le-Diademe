@@ -71,7 +71,7 @@ const pickFile = (accept) =>
     i.click();
   });
 
-export default function MemberArea({ lang}) {
+export default function MemberArea({ lang, image }) {
   const t = dict(lang);
   const m = L[lang === 'en' ? 'en' : 'fr'];
   const router = useRouter();
@@ -99,7 +99,7 @@ export default function MemberArea({ lang}) {
     if (me && !me.member) router.replace('/connexion?next=/espace-membre');
   }, [me, router]);
 
-  if (me === undefined || !me.member) return <PageHero eyebrow={t.nav.area} title={me === undefined ? t.common.loading : m.notLogged} />;
+  if (me === undefined || !me.member) return <PageHero eyebrow={t.nav.area} title={me === undefined ? t.common.loading : m.notLogged} image={image} />;
   const c = me.company;
   const tabs = [
     ['home', 'crown'], ['profile', 'edit'], ['media', 'image'], ['docs', 'file'], ['opps', 'briefcase'], ['requests', 'inbox'], ['account', 'user'],
@@ -107,7 +107,7 @@ export default function MemberArea({ lang}) {
   const ctx = { m, t, lang, me, c, reload, setFlash, sectors };
   return (
     <main>
-      <PageHero eyebrow={t.nav.area} title={m.hello(me.member.name.split(' ')[0])} text={c ? c.name : ''} />
+      <PageHero eyebrow={t.nav.area} title={m.hello(me.member.name.split(' ')[0])} text={c ? c.name : ''} image={image} />
       <div className="container area">
         <nav className="area-nav" aria-label={t.nav.area}>
           {tabs.map(([k, ic]) => (

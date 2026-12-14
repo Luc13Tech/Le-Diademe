@@ -466,3 +466,28 @@ svg { max-width: 100%; }
 .footer::before { z-index: 2; }
 .footer h4 { text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
 .footer ul, .footer p { text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+
+/* ───── En-têtes de page avec photo (voile léger, plus de fond noir) ───── */
+.page-hero.with-photo { background: #2a241a; min-height: 460px; display: flex; align-items: flex-end; padding-bottom: 80px; }
+.page-hero-photo { position: absolute; inset: 0; overflow: hidden; }
+.page-hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; animation: heroDrift 24s ease-in-out infinite alternate; }
+.page-hero-photo::after { content: ''; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(20, 16, 10, .72) 0%, rgba(20, 16, 10, .45) 45%, rgba(20, 16, 10, .12) 100%),
+  linear-gradient(0deg, rgba(20, 16, 10, .55) 0%, rgba(20, 16, 10, 0) 45%),
+  linear-gradient(180deg, rgba(20, 16, 10, .55) 0%, rgba(20, 16, 10, 0) 30%); }
+.page-hero.with-photo h1, .page-hero.with-photo p { text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+.page-hero.with-photo p { color: #f1ebdd; }
+.page-hero.with-photo .eyebrow { color: var(--gold-2); }
+@keyframes heroDrift { from { transform: scale(1.02); } to { transform: scale(1.09) translate3d(-1%, -1%, 0); } }
+.co-cover img { opacity: .85; }
+.co-cover::after { background: linear-gradient(0deg, var(--ink) 0%, rgba(11, 12, 15, .25) 60%, rgba(11, 12, 15, .15) 100%); }
+@media (max-width: 720px) {
+  .page-hero.with-photo { min-height: 360px; padding-bottom: 56px; }
+  .page-hero-photo::after { background: linear-gradient(180deg, rgba(20, 16, 10, .55) 0%, rgba(20, 16, 10, .35) 45%, rgba(20, 16, 10, .75) 100%); }
+}
+.container.section, .container.section.tight { padding-left: 28px; padding-right: 28px; }
+.card-co .cover { background: linear-gradient(135deg, #f3e7c8 0%, #e2c98e 55%, #c6a052 100%); }
+.card-co .cover::after { background-image: linear-gradient(45deg, rgba(255, 255, 255, .25) 1px, transparent 1px), linear-gradient(-45deg, rgba(255, 255, 255, .25) 1px, transparent 1px); }
+@media (max-width: 720px) {
+  .container.section, .container.section.tight { padding-left: 20px; padding-right: 20px; }
+}

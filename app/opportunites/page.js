@@ -2,7 +2,8 @@ import { Suspense } from 'react';
 import OpportunityList from '../../components/OpportunityList';
 import PageHero from '../../components/PageHero';
 import { dict } from '../../lib/i18n';
-import { getLang } from '../../lib/server';
+import { apiGet, getLang } from '../../lib/server';
+import { heroImage } from '../../lib/heroes';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -12,9 +13,10 @@ export async function generateMetadata({ searchParams }) {
 export default async function Opportunities({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
+  const s = await apiGet('/public/settings');
   return (
     <main>
-      <PageHero eyebrow={t.opp.eyebrow} title={t.opp.title} text={t.opp.intro} />
+      <PageHero eyebrow={t.opp.eyebrow} title={t.opp.title} text={t.opp.intro} image={heroImage('opportunites', s)} />
       <div className="container" style={{ paddingBottom: 100 }}>
         <Suspense><OpportunityList lang={lang} /></Suspense>
       </div>

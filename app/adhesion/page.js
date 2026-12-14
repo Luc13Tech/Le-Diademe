@@ -5,6 +5,7 @@ import RegisterForm from '../../components/RegisterForm';
 import { dict } from '../../lib/i18n';
 import { apiGet, getLang } from '../../lib/server';
 import { tr } from '../../lib/util';
+import { heroImage } from '../../lib/heroes';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -18,7 +19,7 @@ export default async function Join({ searchParams }) {
   const docs = s?.membership?.requiredDocuments || [];
   return (
     <main>
-      <PageHero eyebrow={s?.membership?.free !== false ? t.home.joinEyebrow : t.join.eyebrow} title={t.join.title} text={t.join.intro} />
+      <PageHero eyebrow={s?.membership?.free !== false ? t.home.joinEyebrow : t.join.eyebrow} title={t.join.title} text={t.join.intro} image={heroImage('adhesion', s)} />
       <div className="container join-layout">
         {s?.membership?.registrationOpen === false ? (
           <div className="form-card"><div className="notice warn">{t.join.closed}</div></div>

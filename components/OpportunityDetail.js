@@ -9,20 +9,20 @@ import { RequestModal } from './CompanyContacts';
 import { Icon } from './Icons';
 import PageHero from './PageHero';
 
-export default function OpportunityDetail({ id, lang}) {
+export default function OpportunityDetail({ id, lang, image }) {
   const t = dict(lang);
   const [d, setD] = useState(null);
   const [ask, setAsk] = useState(false);
   useEffect(() => {
     api(`/public/opportunities/${encodeURIComponent(id)}`).then(setD).catch((e) => setD({ error: e.status === 404 ? t.notFound.text : t.common.unavailable }));
   }, [id, t]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!d) return <PageHero eyebrow={t.opp.eyebrow} title={t.common.loading} />;
-  if (d.error) return <PageHero eyebrow={t.opp.eyebrow} title={t.notFound.title} text={d.error} />;
+  if (!d) return <PageHero eyebrow={t.opp.eyebrow} title={t.common.loading} image={image} />;
+  if (d.error) return <PageHero eyebrow={t.opp.eyebrow} title={t.notFound.title} text={d.error} image={image} />;
   const o = d.opportunity;
   const en = lang === 'en' ? o.translations?.en || {} : {};
   return (
     <main>
-      <PageHero eyebrow={o.typeLabel} title={en.title || o.title} text={en.summary || o.summary} />
+      <PageHero eyebrow={o.typeLabel} title={en.title || o.title} text={en.summary || o.summary} image={image} />
       <div className="container co-layout">
         <div>
           <Link href="/opportunites" className="link-back" style={{ marginBottom: 22 }}>← {t.nav.opportunities}</Link>
