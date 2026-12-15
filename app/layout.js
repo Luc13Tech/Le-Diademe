@@ -4,6 +4,7 @@ import { Icon } from '../components/Icons';
 import JsonLd from '../components/JsonLd';
 import Splash, { SPLASH_BOOT } from '../components/Splash';
 import LiveRefresh from '../components/LiveRefresh';
+import Interactions from '../components/Interactions';
 import { FALLBACK_SETTINGS } from '../lib/fallback';
 import { Tracker } from '../components/Widgets';
 import { dict } from '../lib/i18n';
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }) {
           <a className="wa-float" href={waLink(s.contact.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
         ) : null}
         <Tracker lang={lang} />
+        <Interactions />
         {s ? <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Organization', name: clubName, url: siteUrl() || undefined, logo: s.club?.logo?.url || (siteUrl() ? `${siteUrl()}/logo-diademe.png` : undefined) }} /> : null}
       </body>
     </html>

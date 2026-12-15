@@ -714,3 +714,79 @@ body:has(.wakeup-page) .header { background: rgba(16, 33, 61, .92); }
   .header .btn-sm { padding: 8px 13px; font-size: 11px; letter-spacing: .05em; }
   .header-actions { gap: 6px; }
 }
+
+/* ═════════ Pas de cases vides : les cartes de la dernière ligne s'étirent ═════════ */
+.values { display: flex; flex-wrap: wrap; }
+.value { flex: 1 1 210px; }
+.sectors { display: flex; flex-wrap: wrap; }
+.sector { flex: 1 1 260px; }
+.club-cards, .club-steps, .opps { display: flex; flex-wrap: wrap; }
+.club-card { flex: 1 1 230px; }
+.club-step { flex: 1 1 300px; }
+.opp { flex: 1 1 340px; }
+@media (min-width: 861px) { #charte-ethique .club-card, #reunions .club-step { flex-basis: calc(33.333% - 22px); } }
+@media (max-width: 600px) { .club-card { flex-basis: calc(50% - 6px); } .opp { flex-basis: 100%; } }
+
+/* ═════════ Mouvement et réactions au toucher ═════════ */
+* { -webkit-tap-highlight-color: transparent; }
+.btn, .sector, .value, .club-card, .club-step, .opp, .nav a, .mobile-menu a, .lang-switch, .club-index a, .socials a { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(227, 200, 134, .55) 0%, rgba(198, 160, 82, .22) 45%, rgba(198, 160, 82, 0) 70%); transform: scale(0); animation: rippleGo .75s cubic-bezier(.2, .7, .2, 1) forwards; z-index: 0; }
+@keyframes rippleGo { to { transform: scale(1); opacity: 0; } }
+.news-card .im { position: relative; }
+
+/* Boutons : enfoncement au toucher, reflet doré qui passe, flèche qui avance */
+.btn { transition: transform .2s cubic-bezier(.2, .7, .2, 1), background .25s, color .25s, border-color .25s, box-shadow .3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.96); transition-duration: .08s; }
+.btn-gold { background-size: 160% 100%; background-position: 0 0; }
+.btn-gold::before { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-18deg); animation: btnShine 5.5s ease-in-out 2s infinite; pointer-events: none; }
+.btn-gold:hover { box-shadow: 0 16px 38px rgba(198, 160, 82, .45); background-position: 100% 0; }
+@keyframes btnShine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.btn svg { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.btn:hover svg { transform: translateX(4px); }
+.btn-line:hover { border-color: var(--gold); background: rgba(198, 160, 82, .12); }
+
+/* Cartes : légère montée au survol, enfoncement au toucher */
+.value { transition: background .3s, transform .35s cubic-bezier(.2, .7, .2, 1); }
+.value .ic { transition: background .35s, color .35s, transform .5s cubic-bezier(.2, .7, .2, 1), box-shadow .35s; }
+.value:hover .ic, .value:active .ic { background: var(--gold); color: #fff; transform: rotate(-8deg) scale(1.08); box-shadow: 0 10px 24px rgba(198, 160, 82, .35); }
+.value h3 { transition: color .3s; }
+.value:hover h3 { color: var(--gold-3); }
+.sector:active, .club-card:active, .club-step:active, .card-co:active, .opp:active, .value:active { transform: scale(.98); transition-duration: .1s; }
+.opp:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.opp { transition: border-color .25s, box-shadow .3s, transform .35s cubic-bezier(.2, .7, .2, 1); }
+.sector .ic { transition: transform .45s cubic-bezier(.2, .7, .2, 1), background .3s; }
+.sector:hover .ic { transform: rotate(-6deg) scale(1.08); background: var(--gold-3); color: #fff; }
+.club-card h3::after { transition: width .45s cubic-bezier(.2, .7, .2, 1); }
+.club-card:hover h3::after { width: 100%; }
+.club-num { transition: background .3s, color .3s, transform .45s; }
+.club-step:hover .club-num { background: var(--gold); color: #fff; transform: rotate(-10deg); }
+
+/* Menu : soulignement doré qui se dessine ; menu mobile qui arrive en cascade */
+.nav a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.nav a:hover::after, .nav a.active::after { transform: scaleX(1); }
+.mobile-menu { animation: menuOpen .35s cubic-bezier(.2, .7, .2, 1); }
+.mobile-menu a, .mobile-menu .btn { animation: menuItem .5s cubic-bezier(.2, .7, .2, 1) both; }
+.mobile-menu a:nth-of-type(1) { animation-delay: .05s; } .mobile-menu a:nth-of-type(2) { animation-delay: .1s; } .mobile-menu a:nth-of-type(3) { animation-delay: .15s; }
+.mobile-menu a:nth-of-type(4) { animation-delay: .2s; } .mobile-menu a:nth-of-type(5) { animation-delay: .25s; } .mobile-menu a:nth-of-type(6) { animation-delay: .3s; }
+.mobile-menu a:nth-of-type(n+7), .mobile-menu .btn { animation-delay: .35s; }
+.mobile-menu a:active { color: var(--gold-2); padding-left: 10px; }
+.mobile-menu a { transition: color .2s, padding .25s; }
+@keyframes menuOpen { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes menuItem { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+
+/* Accueil : vidéo qui avance doucement, logo qui respire, WhatsApp qui appelle */
+.hero-video.on { animation: kenBurns 16s ease-out forwards; }
+@keyframes kenBurns { from { transform: scale(1.0); } to { transform: scale(1.08); } }
+.hero .crown-logo { animation: breathe 5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.wa-float::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #1f9d55; animation: waPulse 2.6s ease-out infinite; }
+@keyframes waPulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+.wa-float:active { transform: scale(.92); }
+
+/* Barre de lecture dorée en haut de page */
+.read-bar { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; background: linear-gradient(90deg, var(--gold-3), var(--gold-2), var(--gold)); transform-origin: left; transform: scaleX(var(--read, 0)); pointer-events: none; }
+
+/* Accroche du héros plus courte sur téléphone */
+@media (max-width: 720px) { .hero .eyebrow { font-size: 10.5px; letter-spacing: .2em; line-height: 1.7; } }
+@media (prefers-reduced-motion: reduce) { .btn-gold::before, .wa-float::before, .hero-video.on, .hero .crown-logo { animation: none !important; } }
