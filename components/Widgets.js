@@ -33,33 +33,64 @@ export function Tracker({ lang }) {
   return null;
 }
 
-/** Bandeau d'annonces : défilement automatique toutes les 4 secondes. */
+/**
+ * Annonces et publicités (gérées dans l'administration) : format paysage 1600 × 600 (8:3).
+ * L'image est toujours affichée en entier (jamais coupée), sur un fond flou tiré de la même image.
+ * Défilement automatique toutes les 5 s, pause au survol, glisser du doigt sur téléphone.
+ */
 export function Banners({ items, lang }) {
   const [i, setI] = useState(0);
+  const [pause, setPause] = useState(false);
+  const touch = useRef(null);
   const n = items.length;
   useEffect(() => {
-    if (n < 2) return undefined;
-    const id = setInterval(() => setI((x) => (x + 1) % n), 4000);
+    if (n < 2 || pause) return undefined;
+    const id = setInterval(() => document.visibilityState === 'visible' && setI((x) => (x + 1) % n), 5000);
     return () => clearInterval(id);
-  }, [n]);
+  }, [n, pause]);
   if (!n) return null;
+  const go = (d) => setI((x) => (x + d + n) % n);
+  const onStart = (e) => { touch.current = e.touches[0].clientX; setPause(true); };
+  const onEnd = (e) => {
+    const x0 = touch.current; touch.current = null; setPause(false);
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  };
   return (
-    <div className="banners" role="region" aria-roledescription="carousel">
+    <div className="banners" role="region" aria-roledescription="carousel" aria-label={lang === 'en' ? 'Announcements' : 'Annonces'}
+      onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)} onTouchStart={onStart} onTouchEnd={onEnd}>
       <div className="track" style={{ transform: `translateX(-${i * 100}%)` }}>
-        {items.map((b) => {
-          const img = <img src={cld(b.image, 1800)} alt={tr(b.title, lang) || ''} loading="lazy" />;
-          const cap = tr(b.title, lang) ? <div className="cap">{tr(b.title, lang)}</div> : null;
+        {items.map((b, k) => {
+          const src = cld(b.image, 1800);
+          const title = tr(b.title, lang);
+          const inner = (
+            <>
+              <img className="bg" src={cld(b.image, 400)} alt="" aria-hidden="true" loading="lazy" />
+              <img className="pic" src={src} alt={title || ''} loading={k ? 'lazy' : 'eager'} />
+              {title ? <div className="cap">{title}</div> : null}
+            </>
+          );
           return (
-            <div className="slide" key={b.id}>
-              {b.link ? <a href={b.link} target={b.link.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">{img}{cap}</a> : <>{img}{cap}</>}
+            <div className="slide" key={b.id} aria-hidden={k !== i}>
+              {b.link ? (
+                <a href={b.link} target={b.link.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer" tabIndex={k === i ? 0 : -1}>
+                  {inner}
+                  <span className="go" aria-hidden="true">{lang === 'en' ? 'Learn more' : 'En savoir plus'} →</span>
+                </a>
+              ) : inner}
             </div>
           );
         })}
       </div>
       {n > 1 ? (
-        <div className="dots">
-          {items.map((b, k) => <button type="button" key={b.id} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`${k + 1} / ${n}`} />)}
-        </div>
+        <>
+          <button type="button" className="nav prev" onClick={() => go(-1)} aria-label={lang === 'en' ? 'Previous' : 'Précédente'}>‹</button>
+          <button type="button" className="nav next" onClick={() => go(1)} aria-label={lang === 'en' ? 'Next' : 'Suivante'}>›</button>
+          <div className="dots">
+            {items.map((b, k) => <button type="button" key={b.id} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`${k + 1} / ${n}`} />)}
+          </div>
+        </>
       ) : null}
     </div>
   );
