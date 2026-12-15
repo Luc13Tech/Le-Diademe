@@ -78,7 +78,7 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
         <form onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
           <div className="form-grid">
             <label className="lbl full"><span>{t.join.name} <span className="req">*</span></span><input className="input" required minLength={2} value={p.name} onChange={setPf('name')} autoComplete="name" /></label>
-            <label className="lbl"><span>{t.join.email} <span className="req">*</span></span><input className="input" type="email" required value={p.email} onChange={setPf('email')} autoComplete="email" /></label>
+            <label className="lbl"><span>{t.join.email} <span className="req">*</span></span><input className="input" type="email" required value={p.email} onChange={setPf('email')} autoComplete="email" /><span className="small" style={{ color: 'var(--muted)' }}>{t.join.emailHelp}</span></label>
             <label className="lbl">{t.join.phone}<input className="input" type="tel" value={p.phone} onChange={setPf('phone')} autoComplete="tel" /></label>
             <label className="lbl full">{t.join.position}<input className="input" value={p.position} onChange={setPf('position')} autoComplete="organization-title" /></label>
           </div>
