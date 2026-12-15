@@ -35,7 +35,7 @@ export default async function ClubPage({ searchParams }) {
           name: tr(cover?.title, lang) || 'Le Diadème',
           description: tr(cover?.intro, lang) || undefined,
           url: base ? `${base}/le-club` : undefined,
-          about: { '@type': 'Organization', name: s?.club?.name || 'Le Diadème', founder: { '@type': 'Person', name: 'NDOYE Assane' }, areaServed: ['Sénégal', 'Afrique de l’Ouest', 'International'] },
+          about: { '@type': 'Organization', name: s?.club?.name || 'Le Diadème', founder: { '@type': 'Person', name: s?.founder?.name || 'Pape Assane NDOYE' }, areaServed: ['Sénégal', 'Afrique de l’Ouest', 'International'] },
         }}
       />
       <PageHero
