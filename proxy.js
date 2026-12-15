@@ -5,8 +5,19 @@ import { NextResponse } from 'next/server';
  * (cookie de l'espace membre « maison », aucun sous-domaine), et le site transmet la requête au serveur
  * avec le secret partagé, l'adresse IP et le pays réels du visiteur.
  */
+/** Adresse du serveur réduite à son origine (tolère un « / », « /api » ou un chemin ajouté par erreur dans Vercel). */
+function backendOrigin() {
+  const raw = (process.env.BACKEND_URL || '').trim();
+  if (!raw) return '';
+  try {
+    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).origin;
+  } catch {
+    return '';
+  }
+}
+
 export function proxy(request) {
-  const backend = (process.env.BACKEND_URL || '').replace(/\/+$/, '');
+  const backend = backendOrigin();
   if (!backend) return NextResponse.json({ error: 'Serveur non configuré (BACKEND_URL).' }, { status: 503 });
   const { pathname, search } = request.nextUrl;
   const headers = new Headers(request.headers);
