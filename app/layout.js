@@ -66,7 +66,7 @@ export default async function RootLayout({ children }) {
       <body>
         <Splash lang={lang} />
         {live ? null : <LiveRefresh />}
-        <Header lang={lang} clubName={clubName} free={s?.membership?.free !== false && s?.membership?.registrationOpen !== false} />
+        <Header lang={lang} clubName={clubName} />
         {children}
         <Footer s={s} t={t} lang={lang} />
         {s?.contact?.whatsapp ? (

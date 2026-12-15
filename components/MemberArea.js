@@ -73,7 +73,7 @@ const pickFile = (accept) =>
     i.click();
   });
 
-export default function MemberArea({ lang, image }) {
+export default function MemberArea({ lang, image, welcome = '' }) {
   const t = dict(lang);
   const m = L[lang === 'en' ? 'en' : 'fr'];
   const router = useRouter();
@@ -124,6 +124,12 @@ export default function MemberArea({ lang, image }) {
           {flash?.ok ? <div className="notice ok" style={{ marginBottom: 18 }}>{flash.ok}</div> : null}
           {flash?.err ? <div className="notice err" style={{ marginBottom: 18 }}>{flash.err}</div> : null}
           {!c ? <div className="notice warn">{lang === 'en' ? 'No company is linked to your account. Please contact the club.' : 'Aucune entreprise n’est rattachée à votre compte. Contactez le club.'}</div> : null}
+          {tab === 'home' && welcome ? (
+            <div className="welcome-card">
+              <span className="welcome-ic" aria-hidden="true"><Icon name="crown" /></span>
+              <p>{welcome}</p>
+            </div>
+          ) : null}
           {c && tab === 'home' ? <Dashboard {...ctx} go={setTab} /> : null}
           {c && tab === 'profile' ? <Profile {...ctx} /> : null}
           {c && tab === 'media' ? <Media {...ctx} /> : null}
