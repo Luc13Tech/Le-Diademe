@@ -790,3 +790,20 @@ body:has(.wakeup-page) .header { background: rgba(16, 33, 61, .92); }
 /* Accroche du héros plus courte sur téléphone */
 @media (max-width: 720px) { .hero .eyebrow { font-size: 10.5px; letter-spacing: .2em; line-height: 1.7; } }
 @media (prefers-reduced-motion: reduce) { .btn-gold::before, .wa-float::before, .hero-video.on, .hero .crown-logo { animation: none !important; } }
+
+/* Menu : taille confortable sur tablette et ordinateur */
+.nav a { font-size: 14.5px; letter-spacing: .02em; padding: 8px 10px; }
+.header .container { gap: 18px; }
+.logo .t2 { font-size: 23px; }
+.header .btn-sm { padding: 10px 18px; font-size: 12.5px; }
+.lang-switch { font-size: 12px; padding: 7px 11px; }
+@media (max-width: 1320px) {
+  .nav a { font-size: 14px; padding: 7px 10px; letter-spacing: .02em; }
+  .logo .t2 { font-size: 21px; }
+  .header .btn-sm { padding: 9px 15px; font-size: 12px; }
+}
+@media (max-width: 1180px) {
+  .nav a { font-size: 13.5px; padding: 7px 8px; }
+  .header .container { gap: 12px; }
+  .logo .t2 { font-size: 20px; }
+}
