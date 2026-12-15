@@ -7,14 +7,15 @@ import { Banners } from '../components/Widgets';
 import HeroVideos from '../components/HeroVideos';
 import { dict } from '../lib/i18n';
 import { apiGet, getLang } from '../lib/server';
-import WakeUp from '../components/WakeUp';
+import LiveRefresh from '../components/LiveRefresh';
+import { FALLBACK_HOME } from '../lib/fallback';
 import { cld, fmtDate, initials, tr } from '../lib/util';
 
 export default async function Home({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
-  const d = await apiGet(`/public/home?lang=${lang}`);
-  if (!d) return <Unavailable lang={lang} />;
+  // Jamais d'écran d'attente : contenu de secours immédiat si le serveur tarde, mis à jour dès qu'il répond.
+  const d = (await apiGet(`/public/home?lang=${lang}`, { timeout: 3000 })) || FALLBACK_HOME;
   const s = d.settings;
   const h = s.home || {};
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR';
@@ -28,6 +29,7 @@ export default async function Home({ searchParams }) {
 
   return (
     <main>
+      {d.fallback ? <LiveRefresh /> : null}
       <JsonLd data={d.seo?.jsonLd} />
       {/* ───── Héros ───── */}
       <section className="hero">
@@ -289,14 +291,6 @@ export default async function Home({ searchParams }) {
           </div>
         </section>
       ) : null}
-    </main>
-  );
-}
-
-function Unavailable({ lang }) {
-  return (
-    <main className="wakeup-page">
-      <WakeUp lang={lang} />
     </main>
   );
 }

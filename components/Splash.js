@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { SPLASH_PATHS } from './splashPaths';
 
 const KEY = 'diademe-intro';
-const HOLD = 4300; // durée de l'animation avant l'ouverture
-const OUT = 950; // durée du lever de rideau
+const HOLD = 2600; // durée de l'animation avant l'ouverture
+const OUT = 700; // durée du lever de rideau
 
 /**
  * Ouverture de la plateforme : le logo du club se dessine trait par trait, se remplit d'or,

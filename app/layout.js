@@ -3,6 +3,8 @@ import Header from '../components/Header';
 import { Icon } from '../components/Icons';
 import JsonLd from '../components/JsonLd';
 import Splash, { SPLASH_BOOT } from '../components/Splash';
+import LiveRefresh from '../components/LiveRefresh';
+import { FALLBACK_SETTINGS } from '../lib/fallback';
 import { Tracker } from '../components/Widgets';
 import { dict } from '../lib/i18n';
 import { apiGet, getLang, siteUrl } from '../lib/server';
@@ -35,7 +37,8 @@ export const maxDuration = 60;
 export const viewport = { themeColor: '#0b0c0f', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }) {
-  const [s, lang] = await Promise.all([apiGet('/public/settings'), getLang()]);
+  const [live, lang] = await Promise.all([apiGet('/public/settings'), getLang()]);
+  const s = live || FALLBACK_SETTINGS;
   const t = dict(lang);
   const clubName = s?.club?.name || 'Le Diadème';
   if (s?.maintenance?.enabled) {
@@ -61,6 +64,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <Splash lang={lang} />
+        {live ? null : <LiveRefresh />}
         <Header lang={lang} clubName={clubName} />
         {children}
         <Footer s={s} t={t} lang={lang} />
