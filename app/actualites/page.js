@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import NewsCard from '../../components/NewsCard';
 import { Reveal } from '../../components/Motion';
 import PageHero from '../../components/PageHero';
 import { dict } from '../../lib/i18n';
@@ -24,13 +25,8 @@ export default async function NewsList({ searchParams }) {
         {r?.items?.length ? (
           <div className="news">
             {r.items.map((n, i) => (
-              <Reveal key={n.id} delay={(i % 3) * 0.06}>
-                <Link href={`/actualites/${n.slug}`} className="news-card">
-                  <div className="im">{n.cover ? <img src={cld(n.cover, 800)} alt="" loading="lazy" /> : null}</div>
-                  <span className="dt">{fmtDate(n.publishedAt, lang)}</span>
-                  <h3>{tr(n.title, lang)}</h3>
-                  {tr(n.excerpt, lang) ? <p className="muted" style={{ margin: 0 }}>{tr(n.excerpt, lang)}</p> : null}
-                </Link>
+              <Reveal key={n.id} delay={(i % 3) * 0.06} className={page === 1 && i === 0 ? 'news-feature' : 'news-item'}>
+                <NewsCard n={n} lang={lang} featured={page === 1 && i === 0} />
               </Reveal>
             ))}
           </div>

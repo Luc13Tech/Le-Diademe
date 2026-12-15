@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import NewsCard from '../components/NewsCard';
 import { oppType } from '../lib/club';
 import CompanyCard from '../components/CompanyCard';
 import { Icon } from '../components/Icons';
@@ -245,12 +246,8 @@ export default async function Home({ searchParams }) {
             {h.showNews !== false && d.news.length ? (
               <div className="news" style={{ marginBottom: 40 }}>
                 {d.news.map((n, i) => (
-                  <Reveal key={n.id} delay={i * 0.08}>
-                    <Link href={`/actualites/${n.slug}`} className="news-card">
-                      <div className="im">{n.cover ? <img src={cld(n.cover, 800)} alt="" loading="lazy" /> : null}</div>
-                      <span className="dt">{fmtDate(n.publishedAt, lang)}</span>
-                      <h3>{tr(n.title, lang)}</h3>
-                    </Link>
+                  <Reveal key={n.id} delay={i * 0.08} className={d.news.length === 1 ? 'news-feature' : 'news-item'}>
+                    <NewsCard n={n} lang={lang} featured={d.news.length === 1} excerpt={d.news.length === 1} />
                   </Reveal>
                 ))}
               </div>
