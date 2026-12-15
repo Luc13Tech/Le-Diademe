@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FreeBadge from '../components/FreeBadge';
 import FaqList from '../components/FaqList';
 import NewsCard from '../components/NewsCard';
 import { oppType } from '../lib/club';
@@ -55,6 +56,7 @@ export default async function Home({ searchParams }) {
                 <Link href="/membres" className="btn btn-line" style={{ color: '#fff' }}>{tr(h.ctaDirectory, lang) || t.nav.members}</Link>
               </div>
             </Reveal>
+            {s.membership?.free !== false && s.membership?.registrationOpen !== false ? <Reveal delay={0.4}><div style={{ marginTop: 26 }}><FreeBadge lang={lang} light /></div></Reveal> : null}
           </div>
           {h.heroImages?.[0]?.url ? (
             <Reveal delay={0.25}><div className="emblem-photo"><img src={cld(h.heroImages[0].url, 900)} alt="" /></div></Reveal>
@@ -80,6 +82,32 @@ export default async function Home({ searchParams }) {
       {d.banners.length ? (
         <section className="section tight" style={{ paddingBottom: 0 }}>
           <div className="container"><Reveal><Banners items={d.banners} lang={lang} /></Reveal></div>
+        </section>
+      ) : null}
+
+      {/* ───── Publicité : adhésion gratuite ───── */}
+      {s.membership?.free !== false && s.membership?.registrationOpen !== false ? (
+        <section className="section free-promo">
+          <div className="container">
+            <Reveal>
+              <div className="free-card">
+                <div className="free-left">
+                  <span className="eyebrow">{lang === 'en' ? 'Membership' : 'Adhésion'}</span>
+                  <div className="free-big"><span>100&nbsp;%</span> {lang === 'en' ? 'FREE' : 'GRATUIT'}</div>
+                  <p className="free-lead">{lang === 'en' ? 'Joining Le Diadème costs nothing. Register your company, complete your profile and access the network of member companies.' : 'Rejoindre Le Diadème ne coûte rien. Inscrivez votre entreprise, complétez votre fiche et accédez au réseau des entreprises membres.'}</p>
+                  <Link href="/adhesion" className="btn btn-gold">{lang === 'en' ? 'Register my company for free' : 'Inscrire gratuitement mon entreprise'}<Icon name="arrow" /></Link>
+                </div>
+                <ul className="free-list">
+                  {(lang === 'en'
+                    ? [['No fee', 'Registration on the platform is free for every company.'], ['A professional profile', 'Your company in the club’s official directory.'], ['Direct introductions', 'Write to the other member companies.'], ['Business opportunities', 'Publish your projects and discover those of others.']]
+                    : [['Aucuns frais', 'L’inscription sur la plateforme est gratuite pour toutes les entreprises.'], ['Une fiche professionnelle', 'Votre entreprise dans l’annuaire officiel du club.'], ['Des mises en relation', 'Écrivez directement aux autres entreprises membres.'], ['Des opportunités d’affaires', 'Publiez vos projets et découvrez ceux des autres.']]
+                  ).map(([a, b]) => (
+                    <li key={a}><span className="free-check"><Icon name="check" /></span><div><b>{a}</b><span>{b}</span></div></li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          </div>
         </section>
       ) : null}
 
@@ -297,6 +325,7 @@ export default async function Home({ searchParams }) {
             <Reveal>
               <div className="join">
                 <div className="glow" />
+                {s.membership?.free !== false ? <span className="free-stamp">{lang === 'en' ? 'Free' : 'Gratuit'}</span> : null}
                 <div className="join-grid">
                   <div>
                     <span className="eyebrow">{s.membership?.free !== false ? t.home.joinEyebrow : t.nav.join}</span>

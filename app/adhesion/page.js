@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FreeBadge from '../../components/FreeBadge';
 import { docKind } from '../../lib/club';
 import { Icon } from '../../components/Icons';
 import PageHero from '../../components/PageHero';
@@ -20,7 +21,7 @@ export default async function Join({ searchParams }) {
   const docs = s?.membership?.requiredDocuments || [];
   return (
     <main>
-      <PageHero eyebrow={s?.membership?.free !== false ? t.home.joinEyebrow : t.join.eyebrow} title={t.join.title} text={t.join.intro} image={heroImage('adhesion', s)} />
+      <PageHero eyebrow={s?.membership?.free !== false ? t.home.joinEyebrow : t.join.eyebrow} title={t.join.title} text={t.join.intro} image={heroImage('adhesion', s)}>{s?.membership?.free !== false ? <div style={{ marginTop: 22, position: 'relative' }}><FreeBadge lang={lang} light /></div> : null}</PageHero>
       <div className="container join-layout">
         {s?.membership?.registrationOpen === false ? (
           <div className="form-card"><div className="notice warn">{t.join.closed}</div></div>

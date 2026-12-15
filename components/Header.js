@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { api, setLangCookie } from '../lib/client';
 import { Icon } from './Icons';
 
-export default function Header({ lang, clubName }) {
+export default function Header({ lang, clubName, free = false }) {
   const t = dict(lang);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -22,6 +22,16 @@ export default function Header({ lang, clubName }) {
     return () => window.removeEventListener('scroll', on);
   }, []);
   useEffect(() => setOpen(false), [path]);
+  // Bandeau « adhésion gratuite » : masqué pour la visite si le visiteur le ferme, et pour les membres connectés.
+  const [ribbon, setRibbon] = useState(free);
+  useEffect(() => {
+    try { if (sessionStorage.getItem('diademe-ribbon') === 'off') setRibbon(false); } catch { /* */ }
+  }, []);
+  const closeRibbon = () => {
+    setRibbon(false);
+    try { sessionStorage.setItem('diademe-ribbon', 'off'); } catch { /* */ }
+  };
+  const showRibbon = ribbon && !member && path !== '/adhesion';
   useEffect(() => {
     api('/member/me').then((r) => setMember(r.member)).catch(() => setMember(null));
   }, [path]);
@@ -50,7 +60,20 @@ export default function Header({ lang, clubName }) {
 
   return (
     <>
-      <header className={`header ${solid || open ? 'solid' : ''}`}>
+      <header className={`header ${solid || open ? 'solid' : ''}${showRibbon ? ' with-ribbon' : ''}`}>
+        {showRibbon ? (
+          <div className="promo-ribbon">
+            <Link href="/adhesion" className="promo-link">
+              <span className="promo-tag">{lang === 'en' ? 'Free' : 'Gratuit'}</span>
+              <span className="promo-txt">
+                <span className="long">{lang === 'en' ? 'Membership is 100% free — register your company in a few minutes' : 'L’adhésion au club est 100 % gratuite — inscrivez votre entreprise en quelques minutes'}</span>
+                <span className="short">{lang === 'en' ? '100% free membership' : 'Adhésion 100 % gratuite'}</span>
+              </span>
+              <span className="promo-go">{lang === 'en' ? 'Join' : 'S’inscrire'}<Icon name="arrow" /></span>
+            </Link>
+            <button type="button" className="promo-close" onClick={closeRibbon} aria-label={lang === 'en' ? 'Close' : 'Fermer'}>×</button>
+          </div>
+        ) : null}
         <div className="container">
           {brand}
           <nav className="nav" aria-label={lang === 'en' ? 'Main navigation' : 'Navigation principale'}>
