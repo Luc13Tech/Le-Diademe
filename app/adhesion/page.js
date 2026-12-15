@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { docKind } from '../../lib/club';
 import { Icon } from '../../components/Icons';
 import PageHero from '../../components/PageHero';
 import RegisterForm from '../../components/RegisterForm';
@@ -38,7 +39,7 @@ export default async function Join({ searchParams }) {
           {docs.length ? (
             <div className="panel">
               <p className="sans small" style={{ marginBottom: 10 }}>{t.join.docsNote}</p>
-              <ul className="services">{docs.map((d) => <li key={d.kind}>{d.label}</li>)}</ul>
+              <ul className="services">{docs.map((d) => <li key={d.kind}>{docKind(d.kind, lang, d.label)}</li>)}</ul>
             </div>
           ) : null}
           <p className="sans small muted center">{t.join.already} <Link href="/connexion" className="gold">{t.nav.login}</Link></p>

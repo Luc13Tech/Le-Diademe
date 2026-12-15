@@ -1,7 +1,8 @@
 'use client';
 
 import { dict } from '../lib/i18n';
-import { MEMBER_TYPES, STAGES, label } from '../lib/club';
+import { DOC_KINDS, MEMBER_TYPES, OPP_TYPES, STAGES, docKind, label, oppType } from '../lib/club';
+import { msg } from '../lib/messages';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -183,7 +184,7 @@ function Dashboard({ m, me, c, reload, setFlash, lang, go }) {
           {me.missing?.length ? (
             <>
               <h2>{m.missing}</h2>
-              <ul style={{ margin: '0 0 20px', paddingLeft: 20 }}>{me.missing.map((x) => <li key={x}>{x}</li>)}</ul>
+              <ul style={{ margin: '0 0 20px', paddingLeft: 20 }}>{me.missing.map((x) => <li key={x}>{msg(x, lang)}</li>)}</ul>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-line btn-sm" onClick={() => go('profile')}>{m.tabs.profile}</button>
                 <button type="button" className="btn btn-line btn-sm" onClick={() => go('media')}>{m.tabs.media}</button>
@@ -399,13 +400,13 @@ function Docs({ m, me, c, reload, setFlash }) {
     <div className="panel">
       <h2>{m.tabs.docs}</h2>
       <p className="muted">{m.docsIntro}</p>
-      {me.requiredDocuments?.length ? <div className="notice info" style={{ marginBottom: 18 }}>{m.required} {me.requiredDocuments.map((r) => r.label).join(', ')}</div> : null}
+      {me.requiredDocuments?.length ? <div className="notice info" style={{ marginBottom: 18 }}>{m.required} {me.requiredDocuments.map((r) => docKind(r.kind, lang, r.label)).join(', ')}</div> : null}
       {c.documents.length ? c.documents.map((d) => (
         <div className="doc-row" key={d.id}>
           <span className="fi">{d.format.toUpperCase()}</span>
           <div style={{ flex: 1, minWidth: 180 }}>
-            <div>{d.label || d.kindLabel}</div>
-            <div className="small muted sans">{d.kindLabel} · {d.fileName}</div>
+            <div>{d.label || docKind(d.kind, lang, d.kindLabel)}</div>
+            <div className="small muted sans">{docKind(d.kind, lang, d.kindLabel)} · {d.fileName}</div>
             {d.note ? <div className="small sans" style={{ color: 'var(--bad)' }}>{d.note}</div> : null}
           </div>
           <span className={`pill ${d.status}`}>{m.docStatus[d.status]}</span>
@@ -415,7 +416,7 @@ function Docs({ m, me, c, reload, setFlash }) {
       )) : <p className="muted">{m.noDocs}</p>}
       {c.status !== 'suspended' ? (
         <div className="form-grid" style={{ marginTop: 26, alignItems: 'end' }}>
-          <Field label={m.docKind}><select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>{me.documentKinds.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}</select></Field>
+          <Field label={m.docKind}><select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>{me.documentKinds.map((k) => <option key={k.kind} value={k.kind}>{docKind(k.kind, lang, k.label)}</option>)}</select></Field>
           <Field label={m.docLabel}><input className="input" value={label} maxLength={160} onChange={(e) => setLabel(e.target.value)} /></Field>
           <div className="full"><button type="button" className="btn btn-gold" disabled={busy} onClick={add}><Icon name="upload" />{busy ? m.uploading : m.docFile}</button></div>
         </div>
@@ -449,7 +450,7 @@ function Opps({ m, c, setFlash, sectors, lang }) {
         <div className="doc-row" key={o.id}>
           <div style={{ flex: 1, minWidth: 200 }}>
             <div style={{ fontSize: 20 }}>{o.title}</div>
-            <div className="small muted sans">{types.find((x) => x.value === o.type)?.label} · {label(STAGES, o.stage, lang)} · {fmtDate(o.createdAt, lang)}{o.rejectionReason && o.status === 'rejected' ? ` · ${o.rejectionReason}` : ''}</div>
+            <div className="small muted sans">{oppType(o.type, lang, types.find((x) => x.value === o.type)?.label)} · {label(STAGES, o.stage, lang)} · {fmtDate(o.createdAt, lang)}{o.rejectionReason && o.status === 'rejected' ? ` · ${o.rejectionReason}` : ''}</div>
           </div>
           <span className={`pill ${o.status}`}>{m.oppStatus[o.status]}</span>
           {o.status !== 'closed' ? <button type="button" className="btn btn-line btn-sm" onClick={() => setEdit({ ...o, sector: o.sector?.id || '', deadline: o.deadline ? o.deadline.slice(0, 10) : '' })}>{m.edit}</button> : null}
@@ -462,7 +463,7 @@ function Opps({ m, c, setFlash, sectors, lang }) {
           <form className="modal" onSubmit={(e) => { e.preventDefault(); act(async () => { await api(edit.id ? `/member/opportunities/${edit.id}` : '/member/opportunities', { method: edit.id ? 'PUT' : 'POST', body: { ...edit, deadline: edit.deadline || null } }); setEdit(null); }); }}>
             <h3>{edit.id ? m.edit : m.newOpp}</h3>
             <div className="form-grid">
-              <Field label={m.of.type}><select className="input" value={edit.type} onChange={(e) => setEdit({ ...edit, type: e.target.value })}>{types.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
+              <Field label={m.of.type}><select className="input" value={edit.type} onChange={(e) => setEdit({ ...edit, type: e.target.value })}>{types.map((x) => <option key={x.value} value={x.value}>{oppType(x.value, lang, x.label)}</option>)}</select></Field>
               <Field label={lang === 'en' ? 'Stage (Opportunities Committee)' : 'Niveau (Comité des Opportunités)'}><select className="input" value={edit.stage || 'idee'} onChange={(e) => setEdit({ ...edit, stage: e.target.value })}>{STAGES.map((x) => <option key={x.value} value={x.value}>{x[lang] || x.fr}</option>)}</select></Field>
               <Field label={m.f.sector}><select className="input" value={edit.sector} onChange={(e) => setEdit({ ...edit, sector: e.target.value })}><option value="">—</option>{sectors.map((x) => <option key={x.id} value={x.id}>{tr(x.name, lang)}</option>)}</select></Field>
               <Field label={m.of.title} full><input className="input" required minLength={4} maxLength={200} value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></Field>

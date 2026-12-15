@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { oppType } from '../lib/club';
 import CompanyCard from '../components/CompanyCard';
 import { Icon } from '../components/Icons';
 import JsonLd from '../components/JsonLd';
@@ -217,7 +218,7 @@ export default async function Home({ searchParams }) {
               {d.opportunities.slice(0, 6).map((o, i) => (
                 <Reveal key={o.id} delay={(i % 3) * 0.08}>
                   <Link href={`/opportunites/${o.id}`} className="opp">
-                    <span className="type">{o.typeLabel}</span>
+                    <span className="type">{oppType(o.type, lang, o.typeLabel)}</span>
                     <h3>{lang === 'en' && o.translations?.en?.title ? o.translations.en.title : o.title}</h3>
                     {o.summary ? <p className="muted" style={{ margin: 0 }}>{lang === 'en' && o.translations?.en?.summary ? o.translations.en.summary : o.summary}</p> : null}
                     <span className="by">

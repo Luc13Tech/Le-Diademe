@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { oppType } from '../../../lib/club';
 import { notFound } from 'next/navigation';
 import CompanyContacts from '../../../components/CompanyContacts';
 import { Icon } from '../../../components/Icons';
@@ -76,7 +77,7 @@ export default async function CompanyPage({ params, searchParams }) {
                 <h2>{t.company.opps}</h2>
                 <div className="opps">
                   {d.opportunities.map((o) => (
-                    <Link key={o.id} href={`/opportunites/${o.id}`} className="opp"><span className="type">{o.typeLabel}</span><h3>{o.title}</h3>{o.summary ? <p className="muted" style={{ margin: 0 }}>{o.summary}</p> : null}</Link>
+                    <Link key={o.id} href={`/opportunites/${o.id}`} className="opp"><span className="type">{oppType(o.type, lang, o.typeLabel)}</span><h3>{o.title}</h3>{o.summary ? <p className="muted" style={{ margin: 0 }}>{o.summary}</p> : null}</Link>
                   ))}
                 </div>
               </section>

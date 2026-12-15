@@ -1,6 +1,7 @@
 'use client';
 
 import { dict } from '../lib/i18n';
+import { oppType } from '../lib/club';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/client';
@@ -22,7 +23,7 @@ export default function OpportunityDetail({ id, lang, image }) {
   const en = lang === 'en' ? o.translations?.en || {} : {};
   return (
     <main>
-      <PageHero eyebrow={o.typeLabel} title={en.title || o.title} text={en.summary || o.summary} image={image} />
+      <PageHero eyebrow={oppType(o.type, lang, o.typeLabel)} title={en.title || o.title} text={en.summary || o.summary} image={image} />
       <div className="container co-layout">
         <div>
           <Link href="/opportunites" className="link-back" style={{ marginBottom: 22 }}>← {t.nav.opportunities}</Link>

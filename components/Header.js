@@ -53,7 +53,7 @@ export default function Header({ lang, clubName }) {
       <header className={`header ${solid || open ? 'solid' : ''}`}>
         <div className="container">
           {brand}
-          <nav className="nav" aria-label="Navigation principale">
+          <nav className="nav" aria-label={lang === 'en' ? 'Main navigation' : 'Navigation principale'}>
             {links.map(([href, label]) => (
               <Link key={href} href={href} className={(href === '/' ? path === '/' : path.startsWith(href)) ? 'active' : ''}>
                 {label}
