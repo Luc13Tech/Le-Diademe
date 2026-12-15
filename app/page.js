@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FaqList from '../components/FaqList';
 import NewsCard from '../components/NewsCard';
 import { oppType } from '../lib/club';
 import CompanyCard from '../components/CompanyCard';
@@ -17,7 +18,9 @@ export default async function Home({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
   // Jamais d'écran d'attente : contenu de secours immédiat si le serveur tarde, mis à jour dès qu'il répond.
-  const d = (await apiGet(`/public/home?lang=${lang}`, { timeout: 3000 })) || FALLBACK_HOME;
+  const [home, faq] = await Promise.all([apiGet(`/public/home?lang=${lang}`, { timeout: 3000 }), apiGet('/public/faq', { timeout: 3000 })]);
+  const d = home || FALLBACK_HOME;
+  const faqs = Array.isArray(faq) ? faq.slice(0, 5) : [];
   const s = d.settings;
   const h = s.home || {};
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR';
@@ -268,6 +271,21 @@ export default async function Home({ searchParams }) {
                 ))}
               </div>
             ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* ───── Questions fréquentes ───── */}
+      {faqs.length ? (
+        <section className="section">
+          <div className="container faq-home">
+            <Reveal>
+              <span className="eyebrow">{lang === 'en' ? 'Help' : 'Aide'}</span>
+              <h2 style={{ fontSize: 'clamp(34px, 4.4vw, 54px)', margin: '16px 0 18px' }}>{lang === 'en' ? 'Frequently asked questions' : 'Questions fréquentes'}</h2>
+              <p className="muted" style={{ marginBottom: 26 }}>{lang === 'en' ? 'Everything you need to know before registering your company.' : 'Tout ce qu’il faut savoir avant d’inscrire votre entreprise.'}</p>
+              <Link href="/questions-frequentes" className="link-arrow">{lang === 'en' ? 'All questions' : 'Toutes les questions'}</Link>
+            </Reveal>
+            <Reveal delay={0.1}><FaqList items={faqs} lang={lang} /></Reveal>
           </div>
         </section>
       ) : null}

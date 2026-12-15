@@ -6,7 +6,7 @@ import { useEffect } from 'react';
  * Réactions au toucher et petits mouvements, sur tout le site :
  * onde dorée sous le doigt (boutons, cartes, liens du menu) et barre de lecture en haut de page.
  */
-const TARGETS = '.btn, .sector, .value, .club-card, .club-step, .card-co, .opp, .nav a, .mobile-menu a, .lang-switch, .club-index a, .news-card .im, .socials a';
+const TARGETS = '.faq-item summary, .btn, .sector, .value, .club-card, .club-step, .card-co, .opp, .nav a, .mobile-menu a, .lang-switch, .club-index a, .news-card .im, .socials a';
 
 export default function Interactions() {
   useEffect(() => {

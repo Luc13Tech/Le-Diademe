@@ -40,6 +40,7 @@ export default function Footer({ s, t, lang }) {
             <h4>{t.footer.legal}</h4>
             <ul>
               <li><Link href="/le-club">{lang === 'en' ? 'The club' : 'Le club'}</Link></li>
+              <li><Link href="/questions-frequentes">{lang === 'en' ? 'FAQ' : 'Questions fréquentes'}</Link></li>
               <li><Link href="/pages/charte">{lang === 'en' ? 'Members’ charter' : 'Charte des membres'}</Link></li>
               <li><Link href="/pages/mentions-legales">{lang === 'en' ? 'Legal notice' : 'Mentions légales'}</Link></li>
               <li><Link href="/pages/confidentialite">{lang === 'en' ? 'Privacy' : 'Confidentialité'}</Link></li>
