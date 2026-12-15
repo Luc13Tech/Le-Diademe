@@ -88,8 +88,8 @@ export default async function Home({ searchParams }) {
               {tr(s.club?.intro, lang) ? <p className="big" style={{ whiteSpace: 'pre-line' }}>{tr(s.club.intro, lang)}</p> : null}
               <Link href="/le-club" className="link-arrow">{t.common.discover}</Link>
             </Reveal>
-            {tr(s.founder?.message, lang) ? (
-              <Reveal delay={0.15}>
+            <Reveal delay={0.15}>
+              {tr(s.founder?.message, lang) ? (
                 <figure className="founder" style={{ margin: 0 }}>
                   <span className="eyebrow" style={{ marginBottom: 18 }}>{t.home.founderEyebrow}</span>
                   <blockquote>{tr(s.founder.message, lang)}</blockquote>
@@ -101,8 +101,21 @@ export default async function Home({ searchParams }) {
                     </span>
                   </figcaption>
                 </figure>
-              </Reveal>
-            ) : null}
+              ) : (
+                // Tant que le mot du fondateur n'est pas saisi : la philosophie du club (dossier institutionnel).
+                <figure className="founder" style={{ margin: 0 }}>
+                  <span className="eyebrow" style={{ marginBottom: 18 }}>{lang === 'en' ? 'Our philosophy' : 'Notre philosophie'}</span>
+                  <blockquote>{lang === 'en' ? 'Individual success can become collective success when the right people come together around the right opportunities.' : 'La réussite individuelle peut devenir une réussite collective lorsque les bonnes personnes sont réunies autour des bonnes opportunités.'}</blockquote>
+                  <figcaption className="who">
+                    <span className="ph" style={{ background: '#faf7f0' }}><img src="/logo-embleme.png" alt="" style={{ width: 34, height: 'auto', border: 0, borderRadius: 0, background: 'transparent', objectFit: 'contain' }} /></span>
+                    <span>
+                      <span className="n" style={{ display: 'block' }}>{s.club?.name || 'Le Diadème'}</span>
+                      <span className="t">{tr(s.club?.tagline, lang) || t.common.club}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              )}
+            </Reveal>
           </div>
         </section>
       ) : null}
