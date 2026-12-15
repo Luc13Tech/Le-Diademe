@@ -2,6 +2,7 @@ import Footer from '../components/Footer';
 import Header from '../components/Header';
 import { Icon } from '../components/Icons';
 import JsonLd from '../components/JsonLd';
+import Splash, { SPLASH_BOOT } from '../components/Splash';
 import { Tracker } from '../components/Widgets';
 import { dict } from '../lib/i18n';
 import { apiGet, getLang, siteUrl } from '../lib/server';
@@ -50,8 +51,13 @@ export default async function RootLayout({ children }) {
     );
   }
   return (
-    <html lang={lang}>
+    <html lang={lang} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_BOOT }} />
+        <link rel="preload" as="image" href="/logo-embleme.png" />
+      </head>
       <body>
+        <Splash lang={lang} />
         <Header lang={lang} clubName={clubName} />
         {children}
         <Footer s={s} t={t} lang={lang} />

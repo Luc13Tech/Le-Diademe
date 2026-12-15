@@ -83,7 +83,7 @@ export default async function Home({ searchParams }) {
               <span className="eyebrow">{t.home.aboutEyebrow}</span>
               <h2 style={{ fontSize: 'clamp(34px, 4.4vw, 54px)', margin: '16px 0 26px' }}>{t.home.aboutTitle}</h2>
               {tr(s.club?.intro, lang) ? <p className="big" style={{ whiteSpace: 'pre-line' }}>{tr(s.club.intro, lang)}</p> : null}
-              <Link href="/pages/a-propos" className="link-arrow">{t.common.discover}</Link>
+              <Link href="/le-club" className="link-arrow">{t.common.discover}</Link>
             </Reveal>
             {tr(s.founder?.message, lang) ? (
               <Reveal delay={0.15}>

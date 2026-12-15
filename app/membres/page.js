@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MEMBER_TYPES, options } from '../../lib/club';
 import { Suspense } from 'react';
 import CompanyCard from '../../components/CompanyCard';
 import Filters from '../../components/Filters';
@@ -19,7 +20,7 @@ export default async function Directory({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
   const q = new URLSearchParams();
-  for (const k of ['q', 'sector', 'country', 'consortium', 'sort', 'page']) if (typeof sp[k] === 'string' && sp[k]) q.set(k, sp[k]);
+  for (const k of ['q', 'type', 'sector', 'country', 'consortium', 'sort', 'page']) if (typeof sp[k] === 'string' && sp[k]) q.set(k, sp[k]);
   const [r, sectors, s] = await Promise.all([apiGet(`/public/companies?${q}`, { revalidate: 30 }), apiGet('/public/sectors'), apiGet('/public/settings')]);
   const page = r?.page || 1;
   const link = (p) => {
@@ -35,6 +36,7 @@ export default async function Directory({ searchParams }) {
           <Filters
             fields={[
               { key: 'q', type: 'search', label: t.common.search, placeholder: t.dir.placeholder },
+              { key: 'type', label: lang === 'en' ? 'Category' : 'Catégorie', options: [['', lang === 'en' ? 'All categories' : 'Toutes les catégories'], ...options(MEMBER_TYPES, lang)] },
               { key: 'sector', label: t.dir.sector, options: [['', t.dir.allSectors], ...(sectors || []).map((x) => [x.id, `${tr(x.name, lang)} (${x.companies})`])] },
               { key: 'country', label: t.dir.country, options: [['', t.dir.allCountries], ...(r?.countries || []).map((c) => [c, c])] },
               { key: 'sort', label: t.dir.sort, options: [['', t.dir.sortDefault], ['name', t.dir.sortName], ['recent', t.dir.sortRecent]] },

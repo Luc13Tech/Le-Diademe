@@ -27,7 +27,7 @@ export default function Header({ lang, clubName }) {
   }, [path]);
 
   const links = [
-    ['/', t.nav.club],
+    ['/le-club', t.nav.club],
     ['/membres', t.nav.members],
     ['/opportunites', t.nav.opportunities],
     ['/actualites', t.nav.news],

@@ -5,6 +5,8 @@ import { dict } from '../../lib/i18n';
 import { apiGet, getLang } from '../../lib/server';
 import { cld, fmtDate, tr } from '../../lib/util';
 import { heroImage } from '../../lib/heroes';
+import Link from 'next/link';
+import { rows } from '../../components/ClubSections';
 
 export async function generateMetadata({ searchParams }) {
   const t = dict(await getLang(searchParams));
@@ -14,7 +16,9 @@ export async function generateMetadata({ searchParams }) {
 export default async function Events({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
-  const [up, past, s] = await Promise.all([apiGet('/public/events'), apiGet('/public/events?past=1'), apiGet('/public/settings')]);
+  const [up, past, s, club] = await Promise.all([apiGet('/public/events'), apiGet('/public/events?past=1'), apiGet('/public/settings'), apiGet('/public/club')]);
+  const prog = club?.sections?.find((x) => x.key === 'modele-economique');
+  const programme = rows(tr(prog?.items2, lang));
   const list = (items) =>
     items.map((e) => (
       <Reveal key={e.id}>
@@ -36,6 +40,15 @@ export default async function Events({ searchParams }) {
       <JsonLd data={(up || []).map((e) => ({ '@context': 'https://schema.org', '@type': 'Event', name: tr(e.title, 'fr'), startDate: e.startsAt, ...(e.endsAt ? { endDate: e.endsAt } : {}), ...(e.place ? { location: { '@type': 'Place', name: e.place, address: e.place } } : {}) }))} />
       <PageHero eyebrow={t.news.eyebrow} title={t.news.eventsTitle} image={heroImage('evenements', s)} />
       <div className="container section tight" style={{ maxWidth: 940 }}>
+        {programme.length ? (
+          <Reveal>
+            <div className="programme">
+              <span className="eyebrow">{tr(prog.items2Title, lang) || (lang === 'en' ? 'Annual programme' : 'Programme annuel')}</span>
+              <ul>{programme.map((r, i) => <li key={i}><b>{r.title}</b><span>{r.text}</span></li>)}</ul>
+              <Link href="/le-club#evenements" className="link-arrow">{lang === 'en' ? 'Afterworks, forums & missions' : 'Afterworks, forums & missions'}</Link>
+            </div>
+          </Reveal>
+        ) : null}
         <h2 style={{ fontSize: 34, marginBottom: 10 }}>{t.news.upcoming}</h2>
         {up?.length ? list(up) : <p className="muted">{up === undefined ? t.common.unavailable : t.news.noEvents}</p>}
         {past?.length ? <><h2 style={{ fontSize: 34, margin: '60px 0 10px' }}>{t.news.past}</h2>{list(past)}</> : null}

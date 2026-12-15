@@ -1,6 +1,7 @@
 'use client';
 
 import { dict } from '../lib/i18n';
+import { MEMBER_TYPES, STAGES, label } from '../lib/club';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -219,7 +220,7 @@ function Field({ label, children, full, help }) {
 
 function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
   const [d, setD] = useState(() => ({
-    name: c.name, acronym: c.acronym, sector: c.sector?.id || '', legalForm: c.legalForm, ninea: c.ninea, rccm: c.rccm, foundedYear: c.foundedYear || '', size: c.size,
+    name: c.name, acronym: c.acronym, memberType: c.memberType || '', sector: c.sector?.id || '', legalForm: c.legalForm, ninea: c.ninea, rccm: c.rccm, foundedYear: c.foundedYear || '', size: c.size,
     tagline: { fr: c.tagline?.fr || '', en: c.tagline?.en || '' }, description: { fr: c.description?.fr || '', en: c.description?.en || '' }, services: (c.services || []).join('\n'),
     country: c.country, city: c.city, address: c.address, phone: c.phone, whatsapp: c.whatsapp, email: c.email, website: c.website,
     director: { name: c.director?.name || '', title: c.director?.title || '' }, socials: { ...(c.socials || {}) },
@@ -261,6 +262,9 @@ function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
       <div className="form-grid">
         <Field label={m.f.name} full help={locked.has('name') ? m.locked : undefined}>{inp('name', { required: true })}</Field>
         <Field label={m.f.acronym}>{inp('acronym')}</Field>
+        <Field label={lang === 'en' ? 'Member category' : 'Catégorie de membre'}>
+          <select className="input" value={d.memberType} onChange={(e) => setD({ ...d, memberType: e.target.value })}><option value="">—</option>{MEMBER_TYPES.map((x) => <option key={x.value} value={x.value}>{x[lang] || x.fr}</option>)}</select>
+        </Field>
         <Field label={m.f.sector}>
           <select className="input" value={d.sector} onChange={(e) => setD({ ...d, sector: e.target.value })}><option value="">—</option>{sectors.map((x) => <option key={x.id} value={x.id}>{tr(x.name, lang)}</option>)}</select>
         </Field>
@@ -438,14 +442,14 @@ function Opps({ m, c, setFlash, sectors, lang }) {
     <div className="panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>{m.tabs.opps}</h2>
-        {c.status === 'approved' ? <button type="button" className="btn btn-gold btn-sm" onClick={() => setEdit({ type: types[0]?.value || 'projet', title: '', summary: '', description: '', sector: '', location: '', budget: '', deadline: '' })}><Icon name="plus" />{m.newOpp}</button> : null}
+        {c.status === 'approved' ? <button type="button" className="btn btn-gold btn-sm" onClick={() => setEdit({ type: types[0]?.value || 'projet', stage: 'idee', title: '', summary: '', description: '', sector: '', location: '', budget: '', deadline: '' })}><Icon name="plus" />{m.newOpp}</button> : null}
       </div>
       <p className="muted" style={{ marginTop: 10 }}>{c.status === 'approved' ? m.oppIntro : m.oppNeedApproval}</p>
       {list?.items?.length ? list.items.map((o) => (
         <div className="doc-row" key={o.id}>
           <div style={{ flex: 1, minWidth: 200 }}>
             <div style={{ fontSize: 20 }}>{o.title}</div>
-            <div className="small muted sans">{types.find((x) => x.value === o.type)?.label} · {fmtDate(o.createdAt, lang)}{o.rejectionReason && o.status === 'rejected' ? ` · ${o.rejectionReason}` : ''}</div>
+            <div className="small muted sans">{types.find((x) => x.value === o.type)?.label} · {label(STAGES, o.stage, lang)} · {fmtDate(o.createdAt, lang)}{o.rejectionReason && o.status === 'rejected' ? ` · ${o.rejectionReason}` : ''}</div>
           </div>
           <span className={`pill ${o.status}`}>{m.oppStatus[o.status]}</span>
           {o.status !== 'closed' ? <button type="button" className="btn btn-line btn-sm" onClick={() => setEdit({ ...o, sector: o.sector?.id || '', deadline: o.deadline ? o.deadline.slice(0, 10) : '' })}>{m.edit}</button> : null}
@@ -459,6 +463,7 @@ function Opps({ m, c, setFlash, sectors, lang }) {
             <h3>{edit.id ? m.edit : m.newOpp}</h3>
             <div className="form-grid">
               <Field label={m.of.type}><select className="input" value={edit.type} onChange={(e) => setEdit({ ...edit, type: e.target.value })}>{types.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
+              <Field label={lang === 'en' ? 'Stage (Opportunities Committee)' : 'Niveau (Comité des Opportunités)'}><select className="input" value={edit.stage || 'idee'} onChange={(e) => setEdit({ ...edit, stage: e.target.value })}>{STAGES.map((x) => <option key={x.value} value={x.value}>{x[lang] || x.fr}</option>)}</select></Field>
               <Field label={m.f.sector}><select className="input" value={edit.sector} onChange={(e) => setEdit({ ...edit, sector: e.target.value })}><option value="">—</option>{sectors.map((x) => <option key={x.id} value={x.id}>{tr(x.name, lang)}</option>)}</select></Field>
               <Field label={m.of.title} full><input className="input" required minLength={4} maxLength={200} value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></Field>
               <Field label={m.of.summary} full><input className="input" maxLength={400} value={edit.summary} onChange={(e) => setEdit({ ...edit, summary: e.target.value })} /></Field>

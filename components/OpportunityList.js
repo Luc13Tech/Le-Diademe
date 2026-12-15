@@ -1,6 +1,7 @@
 'use client';
 
 import { dict } from '../lib/i18n';
+import { STAGES, label, options } from '../lib/club';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -28,6 +29,7 @@ export default function OpportunityList({ lang}) {
         fields={[
           { key: 'q', type: 'search', label: t.common.search, placeholder: t.common.search },
           { key: 'type', label: 'Type', options: [['', t.opp.allTypes], ...(d?.types || []).map((x) => [x.value, x.label])] },
+          { key: 'stage', label: lang === 'en' ? 'Stage' : 'Niveau', options: [['', lang === 'en' ? 'All stages' : 'Tous les niveaux'], ...options(STAGES, lang)] },
           { key: 'sector', label: t.dir.sector, options: [['', t.dir.allSectors], ...sectors.map((x) => [x.id, tr(x.name, lang)])] },
         ]}
       />
@@ -37,7 +39,7 @@ export default function OpportunityList({ lang}) {
         <div className="opps">
           {d.items.map((o) => (
             <Link key={o.id} href={`/opportunites/${o.id}`} className="opp">
-              <span className="type">{o.typeLabel}</span>
+              <span className="type">{o.typeLabel}{o.stage ? <em className="stage">{label(STAGES, o.stage, lang)}</em> : null}</span>
               <h3>{lang === 'en' && o.translations?.en?.title ? o.translations.en.title : o.title}</h3>
               {o.summary ? <p className="muted" style={{ margin: 0 }}>{lang === 'en' && o.translations?.en?.summary ? o.translations.en.summary : o.summary}</p> : null}
               <span className="muted small sans">{[o.location, o.deadline ? `${t.opp.deadline} : ${fmtDate(o.deadline, lang)}` : ''].filter(Boolean).join(' · ')}</span>

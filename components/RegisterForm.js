@@ -1,6 +1,7 @@
 'use client';
 
 import { dict } from '../lib/i18n';
+import { MEMBER_TYPES } from '../lib/club';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -13,7 +14,7 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [p, setP] = useState({ name: '', email: '', phone: '', position: '' });
-  const [c, setC] = useState({ companyName: '', sector: '', legalForm: '', country: '', city: '', phone: '', email: '', website: '', tagline: '' });
+  const [c, setC] = useState({ companyName: '', memberType: '', sector: '', legalForm: '', country: '', city: '', phone: '', email: '', website: '', tagline: '' });
   const [consent, setConsent] = useState(false);
   const [trap, setTrap] = useState('');
   const [token, setToken] = useState('');
@@ -32,7 +33,7 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
         body: {
           ...p,
           companyName: c.companyName,
-          company: { sector: c.sector || undefined, legalForm: c.legalForm, country: c.country, city: c.city, phone: c.phone, email: c.email, website: c.website, tagline: { fr: lang === 'fr' ? c.tagline : '', en: lang === 'en' ? c.tagline : '' } },
+          company: { memberType: c.memberType || undefined, sector: c.sector || undefined, legalForm: c.legalForm, country: c.country, city: c.city, phone: c.phone, email: c.email, website: c.website, tagline: { fr: lang === 'fr' ? c.tagline : '', en: lang === 'en' ? c.tagline : '' } },
           lang,
           consent,
           website: trap,
@@ -90,6 +91,9 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
         <form onSubmit={register}>
           <div className="form-grid">
             <label className="lbl full"><span>{t.join.companyName} <span className="req">*</span></span><input className="input" required minLength={2} value={c.companyName} onChange={setCf('companyName')} autoComplete="organization" /></label>
+            <label className="lbl">{lang === 'en' ? 'You are' : 'Vous êtes'}
+              <select className="input" value={c.memberType} onChange={setCf('memberType')}><option value="">—</option>{MEMBER_TYPES.map((x) => <option key={x.value} value={x.value}>{x[lang] || x.fr}</option>)}</select>
+            </label>
             <label className="lbl">{t.join.sector}
               <select className="input" value={c.sector} onChange={setCf('sector')}><option value="">—</option>{sectors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
             </label>
