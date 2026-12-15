@@ -683,3 +683,15 @@ svg { max-width: 100%; }
 .page-hero p.club-hero-quote { margin-top: 16px; }
 @media (min-width: 861px) { #charte-ethique .club-cards, #reunions .club-steps { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 600px) { .club-cards { grid-template-columns: 1fr 1fr; gap: 12px; } .club-card { padding: 18px 15px; } .club-card h3 { font-size: 18px; } .club-card p { font-size: 15px; } }
+
+/* ═════════ Réveil du serveur ═════════ */
+.wakeup-page { min-height: 100vh; display: grid; place-items: center; padding: calc(var(--header-h) + 40px) 20px 60px; background: radial-gradient(120% 90% at 50% 35%, #fffdf8 0%, #f7f3ea 60%, #efe6d2 100%); }
+.wakeup { text-align: center; max-width: 520px; }
+.wakeup-ring { position: relative; display: grid; place-items: center; width: 132px; height: 132px; margin: 0 auto 26px; border-radius: 50%; background: #fff; box-shadow: 0 18px 50px rgba(120, 90, 30, .18); }
+.wakeup-ring::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--gold); border-right-color: rgba(198, 160, 82, .35); animation: raysTurn 1.4s linear infinite; }
+.wakeup-ring img { width: 64px; }
+.wakeup-title { font-size: clamp(24px, 3.4vw, 32px); margin: 0 0 10px; color: var(--text); }
+.wakeup-text { color: var(--muted); margin: 0 0 24px; }
+.wakeup-bar { display: block; width: 180px; height: 2px; margin: 0 auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); background-size: 200% 100%; animation: shineBar 1.6s ease-in-out infinite; }
+@keyframes shineBar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+body:has(.wakeup-page) .header { background: rgba(11, 12, 15, .92); }

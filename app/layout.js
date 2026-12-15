@@ -29,6 +29,9 @@ export async function generateMetadata() {
   };
 }
 
+// Laisse jusqu’à 60 s au serveur Render pour sortir de veille (offre gratuite).
+export const maxDuration = 60;
+
 export const viewport = { themeColor: '#0b0c0f', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }) {

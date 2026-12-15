@@ -7,13 +7,14 @@ import { Banners } from '../components/Widgets';
 import HeroVideos from '../components/HeroVideos';
 import { dict } from '../lib/i18n';
 import { apiGet, getLang } from '../lib/server';
+import WakeUp from '../components/WakeUp';
 import { cld, fmtDate, initials, tr } from '../lib/util';
 
 export default async function Home({ searchParams }) {
   const lang = await getLang(searchParams);
   const t = dict(lang);
   const d = await apiGet(`/public/home?lang=${lang}`);
-  if (!d) return <Unavailable t={t} />;
+  if (!d) return <Unavailable lang={lang} />;
   const s = d.settings;
   const h = s.home || {};
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR';
@@ -292,10 +293,10 @@ export default async function Home({ searchParams }) {
   );
 }
 
-function Unavailable({ t }) {
+function Unavailable({ lang }) {
   return (
-    <main className="page-hero" style={{ minHeight: '70vh' }}>
-      <div className="container"><h1>Le Diadème</h1><p>{t.common.unavailable}</p></div>
+    <main className="wakeup-page">
+      <WakeUp lang={lang} />
     </main>
   );
 }
