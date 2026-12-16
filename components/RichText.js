@@ -131,7 +131,7 @@ function Block({ b }) {
   }
 }
 
-export default function RichText({ text, lang }) {
+export default function RichText({ text, lang, kicker = 'Article' }) {
   const blocks = parse(text);
   const intro = [];
   const arts = [];
@@ -176,7 +176,7 @@ export default function RichText({ text, lang }) {
             <header className="rt-head">
               <span className="rt-num" aria-hidden="true">{pad(i + 1)}</span>
               <div>
-                <span className="rt-kicker">Article {i + 1}</span>
+                {kicker ? <span className="rt-kicker">{kicker} {i + 1}</span> : null}
                 <h2>{a.title}</h2>
               </div>
             </header>

@@ -97,17 +97,27 @@ export default async function Home({ searchParams }) {
             </Reveal>
             <Reveal delay={0.15}>
               {tr(s.founder?.message, lang) ? (
-                <figure className="founder" style={{ margin: 0 }}>
-                  <span className="eyebrow" style={{ marginBottom: 18 }}>{t.home.founderEyebrow}</span>
-                  <blockquote>{tr(s.founder.message, lang)}</blockquote>
-                  <figcaption className="who">
-                    {s.founder.photo?.url ? <img src={cld(s.founder.photo.url, 200)} alt={s.founder.name} /> : <span className="ph">{initials(s.founder.name)}</span>}
-                    <span>
-                      <span className="n" style={{ display: 'block' }}>{s.founder.name}</span>
-                      <span className="t">{tr(s.founder.title, lang)}</span>
-                    </span>
-                  </figcaption>
-                </figure>
+                (() => {
+                  const card = (
+                    <figure className="founder" style={{ margin: 0 }}>
+                      <span className="eyebrow" style={{ marginBottom: 18 }}>{t.home.founderEyebrow}</span>
+                      <blockquote>{tr(s.founder.message, lang)}</blockquote>
+                      <figcaption className="who">
+                        {s.founder.photo?.url ? <img src={cld(s.founder.photo.url, 200)} alt={s.founder.name} /> : <span className="ph">{initials(s.founder.name)}</span>}
+                        <span>
+                          <span className="n" style={{ display: 'block' }}>{s.founder.name}</span>
+                          <span className="t">{tr(s.founder.title, lang)}</span>
+                        </span>
+                      </figcaption>
+                      {s.founder.pageActive !== false ? (
+                        <span className="founder-more">{lang === 'en' ? 'Discover his story and video' : 'Découvrir son parcours et sa vidéo'} <Icon name="arrow" /></span>
+                      ) : null}
+                    </figure>
+                  );
+                  return s.founder.pageActive !== false ? (
+                    <Link href="/le-fondateur" className="founder-link" aria-label={`${s.founder.name} — ${lang === 'en' ? 'founder’s page' : 'page du fondateur'}`}>{card}</Link>
+                  ) : card;
+                })()
               ) : (
                 // Tant que le mot du fondateur n'est pas saisi : la philosophie du club (dossier institutionnel).
                 <figure className="founder" style={{ margin: 0 }}>
