@@ -23,7 +23,7 @@ const L = {
       suspended: 'Votre fiche est temporairement retirée de l’annuaire. Contactez le club.',
     },
     complete: 'Fiche complétée à', missing: 'Il reste à compléter :', submit: 'Soumettre ma fiche au club', submitted: 'Fiche soumise. Le club va l’examiner.', reason: 'Motif',
-    view: 'Voir ma fiche publique', saved: 'Enregistré.', saveProfile: 'Enregistrer ma fiche', locked: 'Modifiable uniquement par le club après validation.',
+    view: 'Voir ma fiche publique', saved: 'Enregistré.', savedAuto: 'Image enregistrée.', profileSaved: 'Fiche enregistrée. Suivez les étapes ci-dessous jusqu’à « Soumettre ».', docSaved: 'Pièce enregistrée : le club la vérifiera après la soumission de votre fiche.', saveProfile: 'Enregistrer ma fiche', locked: 'Modifiable uniquement par le club après validation.',
     identity: 'Identité', presentation: 'Présentation', coords: 'Coordonnées', directorH: 'Dirigeant', socialsH: 'Réseaux sociaux',
     f: { name: 'Raison sociale', acronym: 'Sigle', sector: 'Secteur principal', legalForm: 'Forme juridique', ninea: 'NINEA / identifiant fiscal', rccm: 'RCCM', foundedYear: 'Année de création', size: 'Effectif', tagline: 'Accroche (une phrase)', description: 'Présentation de l’entreprise', services: 'Produits et services (un par ligne)', country: 'Pays', city: 'Ville', address: 'Adresse', phone: 'Téléphone', whatsapp: 'WhatsApp', email: 'E-mail de l’entreprise', website: 'Site web', directorName: 'Nom du dirigeant', directorTitle: 'Fonction' },
     fr: 'Français', en: 'English', logo: 'Logo', logoHelp: 'Carré, fond blanc ou transparent (PNG, JPG, WebP — 5 Mo max.).', cover: 'Image de couverture', coverHelp: 'Format paysage, par exemple 1600 × 600.', gallery: 'Galerie (12 images max.)',
@@ -48,7 +48,7 @@ const L = {
       suspended: 'Your profile has been temporarily removed from the directory. Please contact the club.',
     },
     complete: 'Profile completed at', missing: 'Still to complete:', submit: 'Submit my profile to the club', submitted: 'Profile submitted. The club will review it.', reason: 'Reason',
-    view: 'View my public profile', saved: 'Saved.', saveProfile: 'Save my profile', locked: 'Only the club can change this after approval.',
+    view: 'View my public profile', saved: 'Saved.', savedAuto: 'Image saved.', profileSaved: 'Profile saved. Follow the steps below until “Submit”.', docSaved: 'Document saved: the club will check it once your profile is submitted.', saveProfile: 'Save my profile', locked: 'Only the club can change this after approval.',
     identity: 'Identity', presentation: 'Presentation', coords: 'Contact details', directorH: 'Managing director', socialsH: 'Social media',
     f: { name: 'Company name', acronym: 'Acronym', sector: 'Main sector', legalForm: 'Legal form', ninea: 'Tax ID (NINEA)', rccm: 'Trade register (RCCM)', foundedYear: 'Year founded', size: 'Staff', tagline: 'Tagline (one sentence)', description: 'Company presentation', services: 'Products and services (one per line)', country: 'Country', city: 'City', address: 'Address', phone: 'Phone', whatsapp: 'WhatsApp', email: 'Company email', website: 'Website', directorName: 'Director’s name', directorTitle: 'Position' },
     fr: 'Français', en: 'English', logo: 'Logo', logoHelp: 'Square, white or transparent background (PNG, JPG, WebP — 5 MB max).', cover: 'Cover image', coverHelp: 'Landscape format, e.g. 1600 × 600.', gallery: 'Gallery (12 images max)',
@@ -122,6 +122,7 @@ export default function MemberArea({ lang, image, welcome = '' }) {
         </nav>
         <div>
           {flash?.ok ? <div className="notice ok" style={{ marginBottom: 18 }}>{flash.ok}</div> : null}
+          {flash?.ok ? <div key={flash.ok} className="flash-toast" role="status"><Icon name="check" />{flash.ok}</div> : null}
           {flash?.err ? <div className="notice err" style={{ marginBottom: 18 }}>{flash.err}</div> : null}
           {!c ? <div className="notice warn">{lang === 'en' ? 'No company is linked to your account. Please contact the club.' : 'Aucune entreprise n’est rattachée à votre compte. Contactez le club.'}</div> : null}
           {tab === 'home' && welcome ? (
@@ -130,6 +131,7 @@ export default function MemberArea({ lang, image, welcome = '' }) {
               <p>{welcome}</p>
             </div>
           ) : null}
+          {c && ['draft', 'rejected'].includes(c.status) && ['profile', 'media', 'docs'].includes(tab) ? <Journey {...ctx} tab={tab} go={(k) => { setTab(k); setFlash(null); window.scrollTo({ top: 260, behavior: 'smooth' }); }} /> : null}
           {c && tab === 'home' ? <Dashboard {...ctx} go={setTab} /> : null}
           {c && tab === 'profile' ? <Profile {...ctx} /> : null}
           {c && tab === 'media' ? <Media {...ctx} /> : null}
@@ -140,6 +142,82 @@ export default function MemberArea({ lang, image, welcome = '' }) {
         </div>
       </div>
     </main>
+  );
+}
+
+/**
+ * Parcours guidé de l'entreprise qui s'inscrit : 1. Ma fiche → 2. Logo → 3. Pièces → 4. Soumettre.
+ * Indique ce qui s'enregistre tout seul et ce qui demande un clic, et propose toujours l'étape suivante.
+ */
+function Journey({ me, c, lang, tab, go, reload, setFlash }) {
+  const en = lang === 'en';
+  const missing = me.missing || [];
+  const isDoc = (x) => x.startsWith('Pièce');
+  const need = {
+    profile: missing.filter((x) => !isDoc(x) && x !== 'Logo').length,
+    media: missing.includes('Logo') ? 1 : 0,
+    docs: missing.filter(isDoc).length,
+  };
+  const ready = missing.length === 0;
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await api('/member/company/submit', { method: 'POST' });
+      setFlash({ ok: en ? 'Profile submitted. The club will review it.' : 'Fiche soumise. Le club va l’examiner.' });
+      await reload();
+      go('home');
+    } catch (x) {
+      setFlash({ err: errorText(x) });
+    }
+    setBusy(false);
+  };
+  const steps = [
+    ['profile', en ? 'My profile' : 'Ma fiche'],
+    ['media', en ? 'Logo' : 'Logo'],
+    ['docs', en ? 'Documents' : 'Pièces'],
+    ['submit', en ? 'Submit' : 'Soumettre'],
+  ];
+  const nextTab = ['profile', 'media', 'docs'].find((k) => need[k] > 0);
+  const label = Object.fromEntries(steps);
+  const hint = {
+    profile: en ? 'Fill in the form below, then click “Save my profile” at the bottom.' : 'Remplissez le formulaire ci-dessous, puis cliquez sur « Enregistrer ma fiche » tout en bas.',
+    media: en ? 'Each image is saved automatically as soon as it is uploaded: no extra button needed.' : 'Chaque image est enregistrée automatiquement dès son envoi : aucun autre bouton à cliquer.',
+    docs: en ? 'Each document is saved automatically as soon as it is uploaded: no extra button needed.' : 'Chaque pièce est enregistrée automatiquement dès son envoi : aucun autre bouton à cliquer.',
+  }[tab];
+  return (
+    <div className="journey">
+      <ol className="journey-steps">
+        {steps.map(([k, l], i) => {
+          const done = k === 'submit' ? false : need[k] === 0;
+          const cur = k === tab;
+          return (
+            <li key={k} className={`${done ? 'done' : ''}${cur ? ' cur' : ''}${k === 'submit' && ready ? ' ready' : ''}`}>
+              <button type="button" onClick={() => (k === 'submit' ? (ready ? submit() : nextTab && go(nextTab)) : go(k))} disabled={busy}>
+                <span className="n">{done ? <Icon name="check" /> : i + 1}</span>
+                <span className="l">{l}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="journey-hint"><Icon name="check" />{hint}</p>
+      <div className="journey-next">
+        {ready ? (
+          <>
+            <span>{en ? 'Your profile is complete. Last step: submit it to the club so it can be validated.' : 'Votre fiche est complète. Dernière étape : soumettez-la au club pour validation.'}</span>
+            <button type="button" className="btn btn-gold" disabled={busy} onClick={submit}><Icon name="send" />{en ? 'Submit my profile to the club' : 'Soumettre ma fiche au club'}</button>
+          </>
+        ) : need[tab] > 0 ? (
+          <span>{en ? `Still missing on this step: ${need[tab]} item${need[tab] > 1 ? 's' : ''}.` : `Il manque encore ${need[tab]} élément${need[tab] > 1 ? 's' : ''} à cette étape.`}</span>
+        ) : (
+          <>
+            <span>{en ? 'This step is complete.' : 'Cette étape est terminée.'}</span>
+            {nextTab ? <button type="button" className="btn btn-line btn-sm" onClick={() => go(nextTab)}>{en ? 'Next step' : 'Étape suivante'} : {label[nextTab]}<Icon name="arrow" /></button> : null}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -245,7 +323,7 @@ function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
       for (const k of locked) delete body[k];
       await api('/member/company', { method: 'PUT', body });
       await reload();
-      setFlash({ ok: m.saved });
+      setFlash({ ok: m.profileSaved });
       window.scrollTo({ top: 200, behavior: 'smooth' });
     } catch (x) {
       setFlash({ err: errorText(x) });
@@ -326,7 +404,7 @@ function Media({ m, c, reload, setFlash }) {
     try {
       await uploadFile(`/company/${field}`, file);
       await reload();
-      setFlash({ ok: m.saved });
+      setFlash({ ok: m.savedAuto });
     } catch (x) {
       setFlash({ err: errorText(x) });
     }
@@ -379,7 +457,7 @@ function Docs({ m, me, c, reload, setFlash, lang }) {
       await uploadFile('/company/documents', file, { kind, label });
       setLabel('');
       await reload();
-      setFlash({ ok: m.saved });
+      setFlash({ ok: m.docSaved });
     } catch (x) {
       setFlash({ err: errorText(x) });
     }
