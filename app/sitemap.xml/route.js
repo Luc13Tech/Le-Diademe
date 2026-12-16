@@ -22,10 +22,16 @@ const STATIC = [
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SAFE = /^[a-z0-9-]{1,120}$/i;
 
+/**
+ * Adresse officielle du site : celle des réglages (NEXT_PUBLIC_SITE_URL), pour que le plan, les balises
+ * « canonical » et Search Console parlent tous de la même adresse. À défaut, le domaine de la requête.
+ */
 function baseUrl(request) {
+  const conf = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
+  if (/^https:\/\/[a-z0-9.-]+$/i.test(conf) && !conf.endsWith('.vercel.app')) return conf;
   const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').split(',')[0].trim();
   if (/^[a-z0-9.-]+(:\d+)?$/i.test(host) && !host.startsWith('localhost') && !host.startsWith('127.')) return `https://${host}`;
-  return (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '') || 'https://diademeconnect.com';
+  return conf || 'https://diademeconnect.com';
 }
 
 async function loadData() {
@@ -55,12 +61,9 @@ export async function GET(request) {
     ...(d.news || []).filter((n) => SAFE.test(n.slug || '')).map((n) => [`/actualites/${n.slug}`, date(n.updatedAt), 'monthly', '0.6']),
     ...(d.pages || []).filter((p) => SAFE.test(p.key || '')).map((p) => [`/pages/${p.key}`, date(p.updatedAt), 'yearly', '0.4']),
   ];
-  const urls = entries.map(([path, mod, freq, prio]) => {
-    const loc = `${base}${path === '/' ? '/' : path}`;
-    const en = `${loc}?lang=en`;
-    return `  <url><loc>${esc(loc)}</loc><lastmod>${mod}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority>`
-      + `<xhtml:link rel="alternate" hreflang="fr" href="${esc(loc)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(en)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(loc)}"/></url>`;
-  }).join('\n');
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+  const urls = entries
+    .map(([path, mod, freq, prio]) => `  <url><loc>${esc(`${base}${path}`)}</loc><lastmod>${mod}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`)
+    .join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=600, s-maxage=3600' } });
 }
