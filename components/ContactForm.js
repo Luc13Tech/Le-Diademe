@@ -7,7 +7,7 @@ import { Turnstile } from './Widgets';
 
 export default function ContactForm({ lang, siteKey}) {
   const t = dict(lang);
-  const [f, setF] = useState({ name: '', email: '', phone: '', company: '', subject: '', message: '', website: '' });
+  const [f, setF] = useState({ name: '', email: '', phone: '', company: '', subject: '', message: '', hp_check: '' });
   const [token, setToken] = useState('');
   const [st, setSt] = useState({ busy: false, err: '', ok: '' });
   const onToken = useCallback((v) => setToken(v), []);
@@ -33,7 +33,7 @@ export default function ContactForm({ lang, siteKey}) {
         <label className="lbl">{t.contact.company} <input className="input" value={f.company} onChange={set('company')} autoComplete="organization" /></label>
         <label className="lbl full">{t.contact.subject} <input className="input" value={f.subject} onChange={set('subject')} /></label>
         <label className="lbl full">{t.contact.message} <textarea className="input" required minLength={5} value={f.message} onChange={set('message')} /></label>
-        <input type="text" name="website" value={f.website} onChange={set('website')} tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px' }} aria-hidden="true" />
+        <input type="text" name="hp_check" value={f.hp_check} onChange={set('hp_check')} tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px' }} aria-hidden="true" />
         <div className="full"><Turnstile siteKey={siteKey} onToken={onToken} lang={lang} /></div>
       </div>
       <button type="submit" className="btn btn-gold" style={{ marginTop: 22 }} disabled={st.busy || (siteKey && !token)}>{t.contact.send}</button>

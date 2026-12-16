@@ -1047,3 +1047,7 @@ body:has(.wakeup-page) .header { background: rgba(16, 33, 61, .92); }
 }
 .fd-bio-head { max-width: 860px; margin: 0 auto 24px; }
 .fd-bio:has(.rt.with-toc) .fd-bio-head { max-width: none; }
+
+/* Formulaires : mention « facultatif » et note sur les champs obligatoires */
+.lbl .opt { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted, #8a8272); font-size: .92em; }
+.form-note { margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; background: var(--gold-soft); border: 1px solid rgba(198, 160, 82, .35); font-size: 15.5px; color: #4b463a; }

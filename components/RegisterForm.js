@@ -36,7 +36,7 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
           company: { memberType: c.memberType || undefined, sector: c.sector || undefined, legalForm: c.legalForm, country: c.country, city: c.city, phone: c.phone, email: c.email, website: c.website, tagline: { fr: lang === 'fr' ? c.tagline : '', en: lang === 'en' ? c.tagline : '' } },
           lang,
           consent,
-          website: trap,
+          hp_check: trap,
           turnstileToken: token,
         },
       });
@@ -89,6 +89,7 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
 
       {step === 2 ? (
         <form onSubmit={register}>
+          <p className="form-note">{lang === 'en' ? 'Only fields marked * are required. You can complete your profile later from your member area.' : 'Seuls les champs marqués * sont obligatoires. Vous pourrez compléter votre fiche plus tard depuis votre espace membre.'}</p>
           <div className="form-grid">
             <label className="lbl full"><span>{t.join.companyName} <span className="req">*</span></span><input className="input" required minLength={2} value={c.companyName} onChange={setCf('companyName')} autoComplete="organization" /></label>
             <label className="lbl">{lang === 'en' ? 'You are' : 'Vous êtes'}
@@ -102,9 +103,9 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
             <label className="lbl">{t.join.city}<input className="input" value={c.city} onChange={setCf('city')} autoComplete="address-level2" /></label>
             <label className="lbl">{t.join.companyPhone}<input className="input" type="tel" value={c.phone} onChange={setCf('phone')} /></label>
             <label className="lbl">{t.join.companyEmail}<input className="input" type="email" value={c.email} onChange={setCf('email')} /></label>
-            <label className="lbl full">{t.join.website}<input className="input" placeholder="https://" value={c.website} onChange={setCf('website')} /></label>
+            <label className="lbl full"><span>{t.join.website} <span className="opt">({lang === 'en' ? 'optional' : 'facultatif'})</span></span><input className="input" inputMode="url" autoComplete="url" placeholder={lang === 'en' ? 'e.g. www.mycompany.com' : 'ex. www.monentreprise.com'} value={c.website} onChange={setCf('website')} /></label>
             <label className="lbl full">{t.join.tagline}<input className="input" maxLength={200} value={c.tagline} onChange={setCf('tagline')} /></label>
-            <input type="text" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
+            <input type="text" name="hp_check" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
             <label className="chk full"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
               <span>{t.join.consent} <Link href="/pages/charte" target="_blank" className="gold">{lang === 'en' ? 'Charter' : 'Charte'}</Link> · <Link href="/pages/confidentialite" target="_blank" className="gold">{lang === 'en' ? 'Privacy' : 'Confidentialité'}</Link></span>
             </label>

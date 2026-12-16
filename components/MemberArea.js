@@ -297,7 +297,7 @@ function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
         <Field label={m.f.phone}>{inp('phone', { type: 'tel' })}</Field>
         <Field label={m.f.whatsapp}>{inp('whatsapp', { type: 'tel' })}</Field>
         <Field label={m.f.email}>{inp('email', { type: 'email' })}</Field>
-        <Field label={m.f.website}>{inp('website', { placeholder: 'https://' })}</Field>
+        <Field label={`${m.f.website} (${lang === 'en' ? 'optional' : 'facultatif'})`}>{inp('website', { placeholder: lang === 'en' ? 'e.g. www.mycompany.com' : 'ex. www.monentreprise.com' })}</Field>
       </div>
       <h2 style={{ marginTop: 34 }}>{m.directorH}</h2>
       <div className="form-grid">
