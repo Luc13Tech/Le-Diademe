@@ -26,7 +26,7 @@ export default async function Join({ searchParams }) {
         {s?.membership?.registrationOpen === false ? (
           <div className="form-card"><div className="notice warn">{t.join.closed}</div></div>
         ) : (
-          <RegisterForm lang={lang} siteKey={s?.turnstileSiteKey || ''} sectors={(sectors || []).map((x) => ({ id: x.id, name: tr(x.name, lang) }))} />
+          <RegisterForm lang={lang} siteKey={s?.turnstileSiteKey || ''} sectors={(sectors || []).map((x) => ({ id: x.id, name: x.name, icon: x.icon || '' }))} />
         )}
         <aside>
           <div className="panel">

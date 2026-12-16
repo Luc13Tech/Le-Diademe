@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { api, errorText } from '../lib/client';
 import { Turnstile } from './Widgets';
+import SectorPicker, { sectorPayload } from './SectorPicker';
 
 /** Inscription en trois étapes : le responsable, l'entreprise, la confirmation par code. */
 export default function RegisterForm({ lang, siteKey, sectors}) {
@@ -14,7 +15,8 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [p, setP] = useState({ name: '', email: '', phone: '', position: '' });
-  const [c, setC] = useState({ companyName: '', memberType: '', sector: '', legalForm: '', country: '', city: '', phone: '', email: '', website: '', tagline: '' });
+  const [sec, setSec] = useState({ ids: [], other: '' });
+  const [c, setC] = useState({ companyName: '', memberType: '', legalForm: '', country: '', city: '', phone: '', email: '', website: '', tagline: '' });
   const [consent, setConsent] = useState(false);
   const [trap, setTrap] = useState('');
   const [token, setToken] = useState('');
@@ -33,7 +35,7 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
         body: {
           ...p,
           companyName: c.companyName,
-          company: { memberType: c.memberType || undefined, sector: c.sector || undefined, legalForm: c.legalForm, country: c.country, city: c.city, phone: c.phone, email: c.email, website: c.website, tagline: { fr: lang === 'fr' ? c.tagline : '', en: lang === 'en' ? c.tagline : '' } },
+          company: { memberType: c.memberType || undefined, ...sectorPayload(sec), legalForm: c.legalForm, country: c.country, city: c.city, phone: c.phone, email: c.email, website: c.website, tagline: { fr: lang === 'fr' ? c.tagline : '', en: lang === 'en' ? c.tagline : '' } },
           lang,
           consent,
           hp_check: trap,
@@ -95,9 +97,9 @@ export default function RegisterForm({ lang, siteKey, sectors}) {
             <label className="lbl">{lang === 'en' ? 'You are' : 'Vous êtes'}
               <select className="input" value={c.memberType} onChange={setCf('memberType')}><option value="">—</option>{MEMBER_TYPES.map((x) => <option key={x.value} value={x.value}>{x[lang] || x.fr}</option>)}</select>
             </label>
-            <label className="lbl">{t.join.sector}
-              <select className="input" value={c.sector} onChange={setCf('sector')}><option value="">—</option>{sectors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-            </label>
+            <div className="lbl full"><span>{lang === 'en' ? 'Business sectors' : 'Secteurs d’activité'}</span>
+              <SectorPicker sectors={sectors} value={sec} onChange={setSec} lang={lang} />
+            </div>
             <label className="lbl">{t.join.legalForm}<input className="input" placeholder="SARL, SA, SAS, SUARL…" value={c.legalForm} onChange={setCf('legalForm')} /></label>
             <label className="lbl">{t.join.country}<input className="input" value={c.country} onChange={setCf('country')} autoComplete="country-name" /></label>
             <label className="lbl">{t.join.city}<input className="input" value={c.city} onChange={setCf('city')} autoComplete="address-level2" /></label>

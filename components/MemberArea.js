@@ -10,6 +10,7 @@ import { api, errorText, uploadFile } from '../lib/client';
 import { cld, fmtDate, initials, tr } from '../lib/util';
 import { Icon } from './Icons';
 import PageHero from './PageHero';
+import SectorPicker, { sectorPayload, toSectorValue } from './SectorPicker';
 
 const L = {
   fr: {
@@ -305,11 +306,12 @@ function Field({ label, children, full, help }) {
 
 function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
   const [d, setD] = useState(() => ({
-    name: c.name, acronym: c.acronym, memberType: c.memberType || '', sector: c.sector?.id || '', legalForm: c.legalForm, ninea: c.ninea, rccm: c.rccm, foundedYear: c.foundedYear || '', size: c.size,
+    name: c.name, acronym: c.acronym, memberType: c.memberType || '', legalForm: c.legalForm, ninea: c.ninea, rccm: c.rccm, foundedYear: c.foundedYear || '', size: c.size,
     tagline: { fr: c.tagline?.fr || '', en: c.tagline?.en || '' }, description: { fr: c.description?.fr || '', en: c.description?.en || '' }, services: (c.services || []).join('\n'),
     country: c.country, city: c.city, address: c.address, phone: c.phone, whatsapp: c.whatsapp, email: c.email, website: c.website,
     director: { name: c.director?.name || '', title: c.director?.title || '' }, socials: { ...(c.socials || {}) },
   }));
+  const [sec, setSec] = useState(() => toSectorValue(c));
   const [busy, setBusy] = useState(false);
   const locked = new Set(me.lockedFields || []);
   const inp = (k, props = {}) => (
@@ -319,7 +321,7 @@ function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
     e.preventDefault();
     setBusy(true);
     try {
-      const body = { ...d, services: d.services.split('\n').map((x) => x.trim()).filter(Boolean), foundedYear: d.foundedYear || null };
+      const body = { ...d, ...sectorPayload(sec), services: d.services.split('\n').map((x) => x.trim()).filter(Boolean), foundedYear: d.foundedYear || null };
       for (const k of locked) delete body[k];
       await api('/member/company', { method: 'PUT', body });
       await reload();
@@ -350,9 +352,9 @@ function Profile({ m, me, c, reload, setFlash, sectors, lang }) {
         <Field label={lang === 'en' ? 'Member category' : 'Catégorie de membre'}>
           <select className="input" value={d.memberType} onChange={(e) => setD({ ...d, memberType: e.target.value })}><option value="">—</option>{MEMBER_TYPES.map((x) => <option key={x.value} value={x.value}>{x[lang] || x.fr}</option>)}</select>
         </Field>
-        <Field label={m.f.sector}>
-          <select className="input" value={d.sector} onChange={(e) => setD({ ...d, sector: e.target.value })}><option value="">—</option>{sectors.map((x) => <option key={x.id} value={x.id}>{tr(x.name, lang)}</option>)}</select>
-        </Field>
+        <div className="lbl full">{lang === 'en' ? 'Business sectors' : 'Secteurs d’activité'}
+          <SectorPicker sectors={sectors} value={sec} onChange={setSec} lang={lang} />
+        </div>
         <Field label={m.f.legalForm}>{inp('legalForm', { placeholder: 'SARL, SA, SAS…' })}</Field>
         <Field label={m.f.foundedYear}>{inp('foundedYear', { type: 'number', min: 1800, max: new Date().getFullYear() })}</Field>
         <Field label={m.f.ninea}>{inp('ninea')}</Field>

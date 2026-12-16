@@ -55,7 +55,8 @@ export default async function CompanyPage({ params, searchParams }) {
               <div className="badges" style={{ marginBottom: 14 }}>
                 {c.consortium ? <span className="badge ink"><Icon name="crown" />{t.common.consortium}</span> : null}
                 {c.verified ? <span className="badge"><Icon name="check" />{t.common.verified}</span> : null}
-                {c.sector ? <span className="badge">{tr(c.sector.name, lang)}</span> : null}
+                {[c.sector, ...(c.otherSectors || [])].filter(Boolean).map((x) => <span key={x.id} className="badge">{tr(x.name, lang)}</span>)}
+                {c.sectorOther ? c.sectorOther.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 4).map((x) => <span key={x} className="badge">{x}</span>) : null}
               </div>
               <h1>{c.name}{c.acronym ? <span className="gold" style={{ fontSize: '.5em', marginLeft: 14 }}>{c.acronym}</span> : null}</h1>
               <div className="sub">{[tr(c.tagline, lang), [c.city, c.country].filter(Boolean).join(', ')].filter(Boolean).join('  ·  ')}</div>
