@@ -367,7 +367,7 @@ function Media({ m, c, reload, setFlash }) {
   );
 }
 
-function Docs({ m, me, c, reload, setFlash }) {
+function Docs({ m, me, c, reload, setFlash, lang }) {
   const [kind, setKind] = useState(me.requiredDocuments?.find((r) => !c.documents.some((d) => d.kind === r.kind && d.status !== 'rejected'))?.kind || 'autre');
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
